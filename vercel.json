@@ -51,6 +51,12 @@
       ]
     },
     {
+      "source": "/galeria/",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    },
+    {
       "source": "/fly-out/index.html",
       "headers": [
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },

@@ -59,6 +59,10 @@ const Footer = () => (
       <div className="footer-bottom">
         <p className="footer-copyright">
           &copy; 2024 AlleRoDi. Todos los derechos reservados. |{' '}
+          <a href="/galeria/" style={{ color: 'inherit' }}>
+            Galería de arte 3D
+          </a>{' '}
+          |{' '}
           <Link to="/admin" style={{ color: '#666', textDecoration: 'none', fontSize: '0.8rem' }}>
             Admin
           </Link>
