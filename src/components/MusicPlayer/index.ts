@@ -1,1 +1,1 @@
-export { default as LastFmWidget } from './LastFmWidget';
+export { default as NowPlayingWidget } from './NowPlayingWidget';

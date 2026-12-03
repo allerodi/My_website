@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import SlidingText from './SlidingText';
-import { LastFmWidget } from '../../../components/MusicPlayer';
+import { NowPlayingWidget } from '../../../components/MusicPlayer';
 
 interface HeroSectionProps {
   onScrollDown: () => void;
@@ -41,7 +41,7 @@ const HeroSection = ({ onScrollDown, onMusicReady, statusBadge }: HeroSectionPro
         </div>
         <div className="hero-right">
           <div className="hero-glass-panel">
-            <LastFmWidget onReady={onMusicReady} />
+            <NowPlayingWidget onReady={onMusicReady} />
           </div>
         </div>
       </div>

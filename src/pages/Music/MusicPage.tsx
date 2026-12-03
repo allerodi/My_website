@@ -1,150 +1,176 @@
 import { useEffect, useState } from 'react';
 import { FiArrowUpRight, FiClock, FiDisc, FiHeadphones, FiMusic, FiRefreshCw } from 'react-icons/fi';
-import { buildMusicPageUrls, LASTFM_USER, type MusicPeriod } from '../../config/lastfm';
+import MissingTracksCover from '../../assets/missing-tracks.jpg';
+import {
+  fetchRecent,
+  fetchTop,
+  LISTENBRAINZ_USER,
+  PROFILE_URL,
+  topFromListens,
+  useCover,
+  withSpotify,
+  type CoverSource,
+  type Listen,
+  type MusicPeriod,
+  type Ranked,
+} from '../../config/listenbrainz';
 import './MusicPage.css';
 
-interface MusicItem {
-  name: string;
-  url?: string;
-  image?: { '#text': string; size: string }[];
-}
+type Status = 'loading' | 'error' | 'ready';
+type Feed<T> = { status: Status; items: T[] };
+type Tops = { tracks: Ranked[] | null; albums: Ranked[] | null };
 
-interface RecentTrack extends MusicItem {
-  artist: { '#text': string };
-  album?: { '#text': string };
-  date?: { uts?: string };
-  '@attr'?: { nowplaying?: string };
-}
+const MISSING_TRACKS_URL = 'https://open.spotify.com/album/4an8iSUuVqzQM0mb698zRm';
+const RECENT_COUNT = 100;
+const HISTORY_MAX = 30;
+const TOP_COUNT = 8;
 
-interface RankedItem extends MusicItem {
-  artist: { name: string };
-  playcount?: string;
-}
-
-type Feed<T> = { status: 'loading' | 'error' | 'ready'; items: T[] };
 const dateFormat = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
 const timeFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeStyle: 'short' });
 const numberFormat = new Intl.NumberFormat('es-MX');
 const periods: { value: MusicPeriod; label: string }[] = [
-  { value: '7day', label: '7 días' },
-  { value: '1month', label: '30 días' },
-  { value: '12month', label: '12 meses' },
+  { value: 'this_week', label: 'Esta semana' },
+  { value: 'this_month', label: 'Este mes' },
+  { value: 'this_year', label: 'Este año' },
 ];
-const username = LASTFM_USER?.trim();
-const profile = username ? `https://www.last.fm/user/${encodeURIComponent(username)}` : 'https://www.last.fm/';
 
-function useFeed<T>(url: string | undefined, group: string, itemKey: string, refresh: number): Feed<T> {
-  const [result, setResult] = useState<{ url: string; refresh: number; feed: Feed<T> }>();
+function useRecent(refresh: number): Feed<Listen> {
+  const [result, setResult] = useState<{ refresh: number; feed: Feed<Listen> }>();
 
   useEffect(() => {
-    if (!url) return;
     const controller = new AbortController();
-    async function load(requestUrl: string) {
-      try {
-        const response = await fetch(requestUrl, { signal: controller.signal });
-        if (!response.ok) throw new Error('Last.fm no respondió');
-        const data = await response.json();
-        const items = data?.[group]?.[itemKey];
-        if (data?.error || !Array.isArray(items)) throw new Error('Respuesta incompleta de Last.fm');
-        if (!controller.signal.aborted) setResult({ url: requestUrl, refresh, feed: { status: 'ready', items } });
-      } catch {
-        if (!controller.signal.aborted) setResult({ url: requestUrl, refresh, feed: { status: 'error', items: [] } });
-      }
-    }
-    void load(url);
+    fetchRecent(RECENT_COUNT, controller.signal).then(
+      items => { if (!controller.signal.aborted) setResult({ refresh, feed: { status: 'ready', items } }); },
+      () => { if (!controller.signal.aborted) setResult({ refresh, feed: { status: 'error', items: [] } }); },
+    );
     return () => controller.abort();
-  }, [url, group, itemKey, refresh]);
+  }, [refresh]);
 
-  if (!url) return { status: 'error', items: [] };
-  if (result?.url !== url || result.refresh !== refresh) return { status: 'loading', items: [] };
-  return result.feed;
+  return result?.refresh === refresh ? result.feed : { status: 'loading', items: [] };
 }
 
-function musicLink(item: MusicItem, artist: string) {
-  return item.url && /^https:\/\/(?:www\.)?last\.fm\/music\//i.test(item.url)
-    ? item.url
-    : `https://www.last.fm/search?q=${encodeURIComponent(`${item.name} ${artist}`)}`;
+function useTops(period: MusicPeriod, refresh: number): { status: Status; tops: Tops } {
+  const key = `${period}:${refresh}`;
+  const [result, setResult] = useState<{ key: string; status: Status; tops: Tops }>();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const requestKey = `${period}:${refresh}`;
+    Promise.all([
+      fetchTop('recordings', period, TOP_COUNT, controller.signal),
+      fetchTop('releases', period, TOP_COUNT, controller.signal),
+    ]).then(
+      ([tracks, albums]) => { if (!controller.signal.aborted) setResult({ key: requestKey, status: 'ready', tops: { tracks, albums } }); },
+      () => { if (!controller.signal.aborted) setResult({ key: requestKey, status: 'error', tops: { tracks: null, albums: null } }); },
+    );
+    return () => controller.abort();
+  }, [period, refresh]);
+
+  return result?.key === key ? result : { status: 'loading', tops: { tracks: null, albums: null } };
 }
 
-function coverUrl(item: MusicItem) {
-  return ['extralarge', 'large', 'medium', 'small']
-    .map(size => item.image?.find(entry => entry.size === size)?.['#text'])
-    .find(src => src?.startsWith('https://') && !src.includes('2a96cbd8b46e442fc41c2b86b821562f'));
+/** Usa las estadísticas de ListenBrainz y, si aún no existen, las calcula con las escuchas recientes. */
+function rankedFeed(stats: Ranked[] | null, statsStatus: Status, recent: Feed<Listen>, period: MusicPeriod,
+  kind: 'recordings' | 'releases'): Feed<Ranked> {
+  if (statsStatus === 'loading') return { status: 'loading', items: [] };
+  if (stats) return { status: 'ready', items: recent.status === 'ready' ? withSpotify(stats, recent.items, kind) : stats };
+  if (recent.status !== 'ready') return { status: recent.status, items: [] };
+  return { status: 'ready', items: topFromListens(recent.items, period, kind, TOP_COUNT) };
 }
 
-function Cover({ item, eager = false }: { item: MusicItem; eager?: boolean }) {
-  const image = coverUrl(item);
+function Cover({ item, src: fixedSrc, eager = false }: { item?: CoverSource; src?: string; eager?: boolean }) {
+  const cover = useCover(item);
+  const src = fixedSrc ?? cover.src;
   return (
     <span className="listening-cover" aria-hidden="true">
       <FiDisc />
-      {image && <img src={image} alt="" loading={eager ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true; }} />}
+      {src && <img key={src} src={src} alt="" loading={eager ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true; }} />}
     </span>
   );
 }
 
-function TrackDate({ track }: { track: RecentTrack }) {
-  if (track['@attr']?.nowplaying === 'true') return <span className="listening-live">En escucha</span>;
-  const date = new Date(Number(track.date?.uts) * 1000);
+function TrackDate({ listen }: { listen: Listen }) {
+  if (listen.nowPlaying) return <span className="listening-live">En escucha</span>;
+  const date = new Date((listen.listenedAt ?? NaN) * 1000);
   if (!Number.isFinite(date.getTime())) return null;
   return <time dateTime={date.toISOString()} title={timeFormat.format(date)}>{dateFormat.format(date)}</time>;
 }
 
-function FeedMessage({ status, empty }: { status: Feed<unknown>['status']; empty: string }) {
+function FeedMessage({ status, empty }: { status: Status; empty: string }) {
   return (
     <p className="listening-message" role="status">
-      {status === 'loading' ? 'Cargando desde Last.fm…' : status === 'error' ? 'No se pudo cargar desde Last.fm.' : empty}
+      {status === 'loading' ? 'Cargando mis escuchas…' : status === 'error' ? 'No se pudieron cargar las escuchas.' : empty}
     </p>
   );
 }
 
-function Plays({ count }: { count?: string }) {
-  const plays = Number(count);
-  if (!count || !Number.isFinite(plays)) return null;
-  return <small>{numberFormat.format(plays)} {plays === 1 ? 'escucha' : 'escuchas'}</small>;
+function Plays({ count }: { count: number }) {
+  if (!count) return null;
+  return <small>{numberFormat.format(count)} {count === 1 ? 'escucha' : 'escuchas'}</small>;
+}
+
+function Feature({ latest }: { latest?: Listen }) {
+  const cover = useCover(latest, true);
+  const background = latest ? cover.src : MissingTracksCover;
+
+  return (
+    <div className="listening-feature">
+      {background && <img key={background} className="listening-feature-background" src={background} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
+      {latest ? (
+        <a className="listening-feature-track" href={latest.url} target="_blank" rel="noreferrer">
+          <Cover item={latest} eager />
+          <span className={latest.nowPlaying ? 'listening-live' : 'listening-feature-label'}>
+            {latest.nowPlaying ? 'Escuchando ahora' : 'Última escucha'}
+          </span>
+          <span className="listening-item-text">
+            <strong>{latest.track}</strong>
+            <small>{latest.artist}</small>
+            {latest.album && <small>{latest.album}</small>}
+            {!latest.nowPlaying && <TrackDate listen={latest} />}
+          </span>
+          <FiArrowUpRight className="listening-feature-arrow" aria-hidden="true" />
+        </a>
+      ) : (
+        <a className="listening-feature-track" href={MISSING_TRACKS_URL} target="_blank" rel="noreferrer">
+          <Cover src={MissingTracksCover} eager />
+          <span className="listening-feature-label">Nuevo EP</span>
+          <span className="listening-item-text">
+            <strong>Missing Tracks</strong>
+            <small>allerodi</small>
+            <small>Escúchalo en Spotify</small>
+          </span>
+          <FiArrowUpRight className="listening-feature-arrow" aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  );
 }
 
 export default function MusicPage() {
-  const [period, setPeriod] = useState<MusicPeriod>('1month');
+  const [period, setPeriod] = useState<MusicPeriod>('this_month');
   const [refresh, setRefresh] = useState(0);
   const [showAll, setShowAll] = useState(false);
-  const urls = buildMusicPageUrls(period);
-  const recent = useFeed<RecentTrack>(urls?.recent, 'recenttracks', 'track', refresh);
-  const tracks = useFeed<RankedItem>(urls?.topTracks, 'toptracks', 'track', refresh);
-  const albums = useFeed<RankedItem>(urls?.topAlbums, 'topalbums', 'album', refresh);
-  const latest = recent.items[0];
-  const latestCover = latest ? coverUrl(latest) : undefined;
-  const live = latest?.['@attr']?.nowplaying === 'true';
+  const recent = useRecent(refresh);
+  const stats = useTops(period, refresh);
+  const tracks = rankedFeed(stats.tops.tracks, stats.status, recent, period, 'recordings');
+  const albums = rankedFeed(stats.tops.albums, stats.status, recent, period, 'releases');
+  const history = recent.items.slice(0, HISTORY_MAX);
 
   return (
     <main className="listening-page">
       <div className="listening-shell">
         <header className="listening-hero">
           <div className="listening-intro">
-            <span className="listening-source"><FiHeadphones aria-hidden="true" /> AlleRoDI en Last.fm</span>
+            <span className="listening-source"><FiHeadphones aria-hidden="true" /> {LISTENBRAINZ_USER} en ListenBrainz</span>
             <h1>En rotación</h1>
             <p>Mi historial de escucha y la música a la que siempre vuelvo.</p>
-            <a className="listening-external" href={profile} target="_blank" rel="noreferrer">
-              Ver en Last.fm <FiArrowUpRight aria-hidden="true" />
+            <a className="listening-external" href={PROFILE_URL} target="_blank" rel="noreferrer">
+              Ver en ListenBrainz <FiArrowUpRight aria-hidden="true" />
             </a>
           </div>
-          <div className="listening-feature">
-            {latestCover && <img className="listening-feature-background" src={latestCover} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
-            {latest ? (
-              <a className="listening-feature-track" href={musicLink(latest, latest.artist['#text'])} target="_blank" rel="noreferrer">
-                <Cover item={latest} eager />
-                <span className={live ? 'listening-live' : 'listening-feature-label'}>
-                  {live ? 'Escuchando ahora' : 'Última escucha'}
-                </span>
-                <span className="listening-item-text">
-                  <strong>{latest.name}</strong>
-                  <small>{latest.artist['#text']}</small>
-                  {latest.album?.['#text'] && <small>{latest.album['#text']}</small>}
-                  {!live && <TrackDate track={latest} />}
-                </span>
-                <FiArrowUpRight className="listening-feature-arrow" aria-hidden="true" />
-              </a>
-            ) : <FeedMessage status={recent.status} empty="Todavía no hay escuchas registradas." />}
-          </div>
+          {recent.status === 'loading'
+            ? <div className="listening-feature"><FeedMessage status="loading" empty="" /></div>
+            : <Feature latest={recent.items[0]} />}
         </header>
 
         <div className="listening-columns">
@@ -152,27 +178,27 @@ export default function MusicPage() {
             <div className="listening-section-head">
               <h2 id="listening-history"><FiClock aria-hidden="true" /> Historial reciente</h2>
               <button className="listening-refresh" type="button" onClick={() => setRefresh(value => value + 1)}
-                disabled={!urls || [recent, tracks, albums].some(feed => feed.status === 'loading')}>
+                disabled={recent.status === 'loading' || stats.status === 'loading'}>
                 <FiRefreshCw aria-hidden="true" /> Actualizar
               </button>
             </div>
-            {recent.items.length ? (
+            {history.length ? (
               <ol className="listening-rows">
-                {recent.items.slice(0, showAll ? undefined : 8).map((track, index) => (
-                  <li key={`${track.date?.uts ?? 'live'}-${track.name}-${index}`}>
-                    <a className="listening-row" href={musicLink(track, track.artist['#text'])} target="_blank" rel="noreferrer">
-                      <Cover item={track} />
-                      <span className="listening-item-text"><strong>{track.name}</strong><small>{track.artist['#text']}</small></span>
-                      <TrackDate track={track} />
+                {history.slice(0, showAll ? undefined : 8).map((listen, index) => (
+                  <li key={`${listen.listenedAt ?? 'live'}-${listen.track}-${index}`}>
+                    <a className="listening-row" href={listen.url} target="_blank" rel="noreferrer">
+                      <Cover item={listen} />
+                      <span className="listening-item-text"><strong>{listen.track}</strong><small>{listen.artist}</small></span>
+                      <TrackDate listen={listen} />
                       <FiArrowUpRight className="listening-row-arrow" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
               </ol>
-            ) : <FeedMessage status={recent.status} empty="No hay escuchas recientes." />}
-            {recent.items.length > 8 && (
+            ) : <FeedMessage status={recent.status} empty="Todavía no hay escuchas registradas." />}
+            {history.length > 8 && (
               <button className="listening-more" type="button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>
-                {showAll ? 'Mostrar menos' : `Ver las ${recent.items.length} escuchas`}
+                {showAll ? 'Mostrar menos' : `Ver las ${history.length} escuchas`}
               </button>
             )}
           </section>
@@ -190,11 +216,11 @@ export default function MusicPage() {
             {tracks.items.length ? (
               <ol className="listening-ranked">
                 {tracks.items.map((track, index) => (
-                  <li key={`${track.artist.name}-${track.name}-${index}`}>
-                    <a href={musicLink(track, track.artist.name)} target="_blank" rel="noreferrer">
+                  <li key={`${track.artist}-${track.name}-${index}`}>
+                    <a href={track.url} target="_blank" rel="noreferrer">
                       <span className="listening-rank" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="listening-item-text"><strong>{track.name}</strong><small>{track.artist.name}</small></span>
-                      <Plays count={track.playcount} />
+                      <span className="listening-item-text"><strong>{track.name}</strong><small>{track.artist}</small></span>
+                      <Plays count={track.count} />
                     </a>
                   </li>
                 ))}
@@ -204,10 +230,10 @@ export default function MusicPage() {
             {albums.items.length ? (
               <ol className="listening-albums">
                 {albums.items.map((album, index) => (
-                  <li key={`${album.artist.name}-${album.name}-${index}`}>
-                    <a href={musicLink(album, album.artist.name)} target="_blank" rel="noreferrer">
+                  <li key={`${album.artist}-${album.name}-${index}`}>
+                    <a href={album.url} target="_blank" rel="noreferrer">
                       <Cover item={album} />
-                      <span className="listening-item-text"><strong>{album.name}</strong><small>{album.artist.name}</small><Plays count={album.playcount} /></span>
+                      <span className="listening-item-text"><strong>{album.name}</strong><small>{album.artist}</small><Plays count={album.count} /></span>
                     </a>
                   </li>
                 ))}

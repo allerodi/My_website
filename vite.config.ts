@@ -5,5 +5,5 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   base: '/',
-  envPrefix: ['VITE_', 'LASTFM_'],
+  envPrefix: ['VITE_'],
 })

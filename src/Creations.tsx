@@ -64,7 +64,7 @@ export default function Creations() {
               </>}
               {project.id === 'cyber-cat' && <>
                 <PortfolioLink href="https://music.apple.com/us/artist/allerodi/1556014355">Discografía</PortfolioLink>
-                <Link className="portfolio-link" to="/music">Historial en Last.fm</Link>
+                <Link className="portfolio-link" to="/music">Lo que escucho</Link>
               </>}
               {project.id === 'mechmake' && <>
                 <PortfolioLink href="https://github.com/Al3Dev/mechmake_app">App en Flutter</PortfolioLink>
