@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import '../../App.css';
 import './SocialPage.css';
+import SunsetSky from '../../components/SunsetSky/SunsetSky';
 
 interface SocialLink {
   name: string;
@@ -51,6 +52,7 @@ const socialLinks: SocialLink[] = [
 const SocialPage = () => {
   return (
     <div className="social-page">
+      <SunsetSky />
       <div
         className="social-container section-container"
         style={{

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import SlidingText from './SlidingText';
+import StarrySky from '../../../components/StarrySky/StarrySky';
 import { NowPlayingWidget } from '../../../components/MusicPlayer';
 
 interface HeroSectionProps {
@@ -12,13 +13,7 @@ interface HeroSectionProps {
 const HeroSection = ({ onScrollDown, onMusicReady, statusBadge }: HeroSectionProps) => (
   <>
     <div className="hero-section">
-      <div className="stars-layer">
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-      </div>
+      <StarrySky look="halftone" className="hero-starfield" />
       <div className="hero-split">
         <div className="hero-left">
           <div className="floating-name">

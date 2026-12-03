@@ -1,9 +1,14 @@
 .social-page {
-  background:
-    linear-gradient(180deg, #08091628, #08091618 72%, #08091690),
-    url('../../assets/social-starlight.webp') center bottom / cover no-repeat #080916;
+  position: relative;
+  isolation: isolate;
+  background: #0b0d2e;
   min-height: 100vh;
   padding: 100px 20px 80px;
+}
+
+.social-page > .social-container {
+  position: relative;
+  z-index: 1;
 }
 
 .social-title {

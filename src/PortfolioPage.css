@@ -1,18 +1,66 @@
 .portfolio-page {
-  --gallery-surface: #131d2f;
-  --gallery-muted: #c2cce0;
-  --gallery-focus: #b8d8ff;
+  --gallery-surface: rgba(18, 18, 18, .86);
+  --gallery-muted: #c6c6c6;
+  --gallery-focus: #fff;
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   padding: clamp(98px, 9vw, 127px) clamp(16px, 4vw, 60px) 80px;
-  color: #f5f7ff;
-  background:
-    linear-gradient(180deg, #0b102371, #0b1023 790px),
-    url('./assets/portfolio-space.webp') center top / max(100%, 1050px) auto no-repeat #0b1023;
+  color: #f7f7f7;
+  background: #000;
 }
 
 .portfolio-shell {
+  position: relative;
+  z-index: 1;
   max-width: 1240px;
   margin-inline: auto;
+}
+
+/* Velos de luz: cada capa se mece por su cuenta. Solo se anima transform y
+   opacity, que la tarjeta gráfica mueve sin volver a dibujar el desenfoque. */
+.portfolio-ribbons {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.portfolio-ribbon {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  transform-origin: 100% 0;
+  will-change: transform, opacity;
+  animation: ribbon-sway 26s ease-in-out infinite alternate;
+}
+
+.portfolio-ribbon--wide {
+  animation-duration: 34s;
+  animation-name: ribbon-sway-wide;
+}
+
+.portfolio-ribbon--thin {
+  animation-duration: 21s;
+  animation-delay: -8s;
+}
+
+@keyframes ribbon-sway {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); opacity: .8; }
+  to { transform: translate3d(-2.5%, 3%, 0) rotate(-2.5deg); opacity: 1; }
+}
+
+@keyframes ribbon-sway-wide {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  to { transform: translate3d(2%, -2.5%, 0) rotate(1.8deg); opacity: .7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-ribbon {
+    animation: none;
+  }
 }
 
 .portfolio-banner h1 {
@@ -40,17 +88,18 @@
 .portfolio-link {
   min-height: 44px;
   padding: 9px 13px;
-  border: 0;
+  border: 1px solid #2c2c2c;
   border-radius: 10px;
-  background: #19253a;
-  color: #e7efff;
+  background: #161616;
+  color: #ececec;
   font: 650 .9rem/1.4 system-ui, sans-serif;
   cursor: pointer;
 }
 
 .creation-picker button[aria-pressed='true'] {
-  background: #c3d7fa;
-  color: #101a2a;
+  border-color: #fff;
+  background: #fff;
+  color: #000;
 }
 
 .creation-arrows button {
@@ -65,6 +114,7 @@
   align-items: stretch;
   border-radius: 10px;
   overflow: hidden;
+  border: 1px solid #262626;
   background: var(--gallery-surface);
   scroll-margin-top: 110px;
 }
@@ -74,7 +124,7 @@
   place-items: center;
   min-width: 0;
   aspect-ratio: 717 / 390;
-  background: #0e1626;
+  background: #050505;
 }
 
 .creation-media img,
@@ -93,7 +143,7 @@
 
 .creation-wordmark {
   font: 400 clamp(.9rem, 3vw, 2rem)/1.4 'Press Start 2P', monospace;
-  color: #c3d7fa;
+  color: #fff;
 }
 
 .creation-project--playing {
@@ -142,7 +192,7 @@
 
 .creation-gallery button:hover:not([aria-pressed='true']),
 .portfolio-link:hover {
-  background: #2b3c57;
+  background: #2a2a2a;
   color: #fff;
 }
 

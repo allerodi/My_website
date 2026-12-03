@@ -5,9 +5,9 @@
   --music-muted: #bcbcbc;
   --music-accent: #fff;
   --music-pixel-font: 'Press Start 2P', monospace;
-  background:
-    linear-gradient(180deg, #0008 0, #0007 360px, #000 930px),
-    url('../../assets/hero-background.webp') center top / max(100%, 930px) auto no-repeat #000;
+  position: relative;
+  isolation: isolate;
+  background: #000;
   color: var(--music-text);
   min-height: 100vh;
   padding: 130px clamp(16px, 4vw, 52px) 68px;
@@ -15,6 +15,8 @@
 }
 
 .listening-shell {
+  position: relative;
+  z-index: 1;
   max-width: 1152px;
   margin-inline: auto;
 }
@@ -363,10 +365,6 @@
 @media (max-width: 600px) {
   .listening-page {
     padding-top: 98px;
-    background-image:
-      linear-gradient(180deg, #0008 0%, #0007 270px, #000 690px),
-      url('../../assets/hero-background.webp');
-    background-size: 100% 100%, auto 690px;
   }
 
   .listening-hero {

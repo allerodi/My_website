@@ -416,10 +416,7 @@ body {
   flex-direction: column;
   justify-content: center;
   align-items: stretch;
-  background-image: url('./assets/hero-background.webp');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: #000;
   position: relative;
   overflow: hidden;
   padding-bottom: 80px;
@@ -7838,5 +7835,41 @@ a.pixel-btn {
     width: 100%;
     position: relative !important;
     z-index: 1 !important;
+  }
+}
+
+/* Cielo animado del inicio: va sobre el velo oscuro (::before, z-index 2) y bajo el contenido (z-index 3). */
+.hero-starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* Cielo animado de fondo para páginas completas (Music y Creations): queda fijo detrás del contenido. */
+.page-sky {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Enfoque al bajar en Home: las secciones que no estás viendo pasan a blanco y negro. */
+.home-focus > :is(section, .hero-section) {
+  transition: filter .7s ease;
+}
+
+.home-focus > .is-unfocused {
+  filter: grayscale(1) brightness(.82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-focus > :is(section, .hero-section) {
+    transition: none;
   }
 }

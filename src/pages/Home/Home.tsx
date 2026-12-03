@@ -1,6 +1,6 @@
 import About from '../../About';
 import DiscordSection from './sections/DiscordSection';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   HeroSection,
   UpdatesSection,
@@ -17,13 +17,58 @@ interface HomeProps {
   onMusicReady: (ready: boolean) => void;
 }
 
+/**
+ * Enfoque al bajar: la sección que cruza el centro de la pantalla se queda a
+ * color y las demás pasan a blanco y negro, para que la vista vaya a lo que
+ * la persona está viendo.
+ */
+function useSectionFocus() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    // Solo las secciones; insignias u otros elementos sueltos no se tocan.
+    const sections = [...container.children].filter(
+      (child): child is HTMLElement => child instanceof HTMLElement && child.matches('section, .hero-section'));
+    const inBand = new Set<Element>();
+    let focused: Element | undefined = sections[0];
+
+    const paint = () => {
+      for (const section of sections) section.classList.toggle('is-unfocused', section !== focused);
+    };
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inBand.add(entry.target);
+        else inBand.delete(entry.target);
+      }
+      const next = sections.find(section => inBand.has(section));
+      if (next && next !== focused) {
+        focused = next;
+        paint();
+      }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+
+    paint();
+    for (const section of sections) observer.observe(section);
+    return () => {
+      observer.disconnect();
+      for (const section of sections) section.classList.remove('is-unfocused');
+    };
+  }, []);
+
+  return ref;
+}
+
 const Home = ({ statusBadge, onMusicReady }: HomeProps) => {
+  const focusRef = useSectionFocus();
   const handleScrollDown = () => {
     window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
   };
 
   return (
-    <>
+    <div className="home-focus" ref={focusRef}>
       <HeroSection
         onScrollDown={handleScrollDown}
         onMusicReady={onMusicReady}
@@ -39,8 +84,7 @@ const Home = ({ statusBadge, onMusicReady }: HomeProps) => {
       <CharacterSection />
       <GamePreviewSection />
       <ServicesSection />
-
-    </>
+    </div>
   );
 };
 

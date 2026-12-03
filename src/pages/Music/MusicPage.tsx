@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FiArrowUpRight, FiClock, FiDisc, FiHeadphones, FiMusic, FiRefreshCw } from 'react-icons/fi';
 import MissingTracksCover from '../../assets/missing-tracks.jpg';
+import StarrySky from '../../components/StarrySky/StarrySky';
 import {
   fetchRecent,
   fetchTop,
@@ -158,6 +159,7 @@ export default function MusicPage() {
 
   return (
     <main className="listening-page">
+      <StarrySky look="halftone" className="page-sky" />
       <div className="listening-shell">
         <header className="listening-hero">
           <div className="listening-intro">

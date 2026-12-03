@@ -7,9 +7,6 @@ import './App.css';
 import { Navbar, Footer, MobileNav } from './components/Layout';
 import ChatBot from './components/ChatBot';
 import './MobileLayout.css';
-import heroBackground from './assets/hero-background.webp';
-import socialBackground from './assets/social-starlight.webp';
-import portfolioBackground from './assets/portfolio-space.webp';
 import StatusBadge from './components/StatusBadge';
 import Home from './pages/Home';
 import { usePreloader, useScrollNav } from './hooks';
@@ -40,10 +37,10 @@ function SiteNavigation() {
   );
 }
 
-const homeResources = [heroBackground];
-const musicResources = [heroBackground];
-const creationsResources = [portfolioBackground, '/assets/fly-out-title.png'];
-const socialResources = [socialBackground];
+const homeResources: string[] = [];
+const musicResources: string[] = [];
+const creationsResources = ['/assets/fly-out-title.png'];
+const socialResources: string[] = [];
 
 function LoadingScreen({ progress }: { progress?: number }) {
   return (
