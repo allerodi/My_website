@@ -12,7 +12,7 @@ const Footer = () => (
           </p>
           <div className="footer-social">
             <a
-              href="https://github.com/allerodi"
+              href="https://github.com/Al3Dev"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-social-link"

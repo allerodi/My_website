@@ -40,7 +40,60 @@
     
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="Y5JAZhPu081oA3iXhiM0LX5dT65wxrKe9tj6g2KcFIo" />
-    
+
+    <!-- Who allerodi is, for search engines: one person behind all these profiles -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://allerodi.vercel.app/#allerodi",
+          "name": "allerodi",
+          "alternateName": ["AlleRoDI", "AlleRoDi", "Allerodi"],
+          "url": "https://allerodi.vercel.app/",
+          "image": "https://allerodi.vercel.app/galeria/arte/allerodi-logo.webp",
+          "description": "Músico electrónico, artista 3D, ilustrador y desarrollador de videojuegos. Creador de Fly Out.",
+          "jobTitle": ["Músico", "Artista 3D", "Desarrollador de videojuegos"],
+          "sameAs": [
+            "https://open.spotify.com/artist/2zU4sGIwSViMGRnwMSlD1j",
+            "https://www.youtube.com/channel/UCb1e8y_PKAYFxSId35MyJbw",
+            "https://www.tiktok.com/@allerodi",
+            "https://www.instagram.com/allerodi/",
+            "https://www.pinterest.com/AlleRoDI/",
+            "https://allerodi.itch.io",
+            "https://linktr.ee/allerodi",
+            "https://huggingface.co/allerodi",
+            "https://github.com/Al3Dev"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://allerodi.vercel.app/#website",
+          "url": "https://allerodi.vercel.app/",
+          "name": "allerodi",
+          "author": { "@id": "https://allerodi.vercel.app/#allerodi" }
+        },
+        {
+          "@type": "VideoGame",
+          "name": "Fly Out",
+          "url": "https://allerodi.itch.io/flyout",
+          "image": "https://allerodi.vercel.app/galeria/arte/allerodi-fly-out-juego.webp",
+          "author": { "@id": "https://allerodi.vercel.app/#allerodi" },
+          "gamePlatform": "Navegador web",
+          "applicationCategory": "Game",
+          "isAccessibleForFree": true
+        }
+      ]
+    }
+    </script>
+
+    <!-- Plain links crawlers can follow without running the app -->
+    <noscript>
+      <a href="/galeria/">Galería de arte de allerodi</a>
+      <a href="/fly-out/">Fly Out</a>
+    </noscript>
+
     <base href="/" />
     <style>
       body {
