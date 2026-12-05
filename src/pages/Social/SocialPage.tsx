@@ -6,7 +6,9 @@ import SunsetSky from '../../components/SunsetSky/SunsetSky';
 interface SocialLink {
   name: string;
   url: string;
-  icon: string;
+  /** Clase de Font Awesome; si la red no tiene ícono ahí, se usa `badge`. */
+  icon?: string;
+  badge?: string;
   description?: string;
 }
 
@@ -46,6 +48,24 @@ const socialLinks: SocialLink[] = [
     url: 'https://allerodi.itch.io/',
     icon: 'fas fa-gamepad',
     description: 'Juegos y demos'
+  },
+  {
+    name: 'Newgrounds',
+    url: 'https://superdrawer.newgrounds.com/',
+    badge: 'NG',
+    description: 'Arte, juegos y animación'
+  },
+  {
+    name: 'SoundCloud',
+    url: 'https://soundcloud.com/allerodi',
+    icon: 'fab fa-soundcloud',
+    description: 'Música y adelantos'
+  },
+  {
+    name: 'Patreon',
+    url: 'https://www.patreon.com/Allerodi',
+    icon: 'fab fa-patreon',
+    description: 'Apoya mi trabajo'
   }
 ];
 
@@ -76,7 +96,9 @@ const SocialPage = () => {
               rel="noopener noreferrer"
               className="social-card"
             >
-              <i className={`${item.icon} social-card-icon`} aria-hidden="true" />
+              {item.icon
+                ? <i className={`${item.icon} social-card-icon`} aria-hidden="true" />
+                : <span className="social-card-icon social-card-badge" aria-hidden="true">{item.badge}</span>}
               <span className="social-card-name">{item.name}</span>
               {item.description && (
                 <span className="social-card-desc">{item.description}</span>
