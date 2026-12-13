@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TextPlugin } from 'gsap/TextPlugin';
 import './App.css';
 import { Navbar, Footer, MobileNav } from './components/Layout';
-import ChatBot from './components/ChatBot';
 import './MobileLayout.css';
 import StatusBadge from './components/StatusBadge';
 import Home from './pages/Home';
@@ -21,8 +20,6 @@ const Admin = React.lazy(() => import('./Admin'));
 
 function SiteNavigation() {
   const { pathname, hash } = useLocation();
-  const [chatOpen, setChatOpen] = useState(false);
-  const [isFullScreen, setIsFullScreen] = useState(false);
 
   useLayoutEffect(() => {
     if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -31,8 +28,7 @@ function SiteNavigation() {
   return (
     <>
       <Navbar />
-      <MobileNav onOpenChat={() => setChatOpen(true)} />
-      <ChatBot chatOpen={chatOpen} setChatOpen={setChatOpen} isFullScreen={isFullScreen} setIsFullScreen={setIsFullScreen} />
+      <MobileNav />
     </>
   );
 }

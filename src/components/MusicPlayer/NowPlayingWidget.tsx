@@ -53,6 +53,7 @@ function NowPlayingWidget({ onReady }: { onReady?: (ready: boolean) => void }) {
   const statusLabel = !loaded ? '' : isNowPlaying ? 'Escuchando ahora' : listen ? 'Última escucha' : 'Nuevo EP';
   const songName = !loaded ? '—' : listen?.track ?? 'Missing Tracks';
   const artistName = !loaded ? '—' : listen?.artist ?? 'allerodi';
+  const albumName = !loaded ? '' : listen ? listen.album ?? '' : 'Missing Tracks';
   const titleLong = songName.length > 20;
 
   useEffect(() => {
@@ -118,7 +119,11 @@ function NowPlayingWidget({ onReady }: { onReady?: (ready: boolean) => void }) {
             )}
           </div>
         </div>
-        <div className="lastfm-artist">{artistName}</div>
+        <div className="lastfm-artist">
+          <span>{artistName}</span>
+          {albumName && <span className="lastfm-album">{albumName}</span>}
+          <span className="lastfm-eq" aria-hidden><i /><i /><i /></span>
+        </div>
       </div>
       {pending && <div className="lastfm-loading">...</div>}
     </div>

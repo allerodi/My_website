@@ -145,17 +145,6 @@ export const initAnimations = () => {
     );
   });
 
-  // Animación de entrada del chat (más simple)
-  const chatWindow = document.querySelector('.chatbot-window');
-  if (chatWindow) {
-    gsap.from(chatWindow, {
-      duration: 0.4,
-      scale: 0.95,
-      opacity: 0,
-      ease: "power2.out"
-    });
-  }
-
   // Animación de las partículas de destrucción (más simple)
   gsap.utils.toArray('.particle').forEach((particle: any) => {
     gsap.to(particle, {

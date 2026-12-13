@@ -70,57 +70,71 @@
     text-shadow: 0 2px 4px #000;
   }
 
+  /* Floating island: a dark capsule that hovers above the page.
+     No backdrop blur on purpose: the animated skies behind it would make
+     the blur recompute every frame and slow down cheap phones. */
   .site-mobile-tabs {
     position: fixed;
     z-index: 1000;
     display: block;
-    inset: auto 0 0;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: #0b0c13f5;
-    border-top: 1px solid #ffffff1a;
+    inset: auto 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    max-width: 460px;
+    margin-inline: auto;
+    padding: 6px;
+    border: 1px solid #ffffff24;
+    border-radius: 999px;
+    background: #161616eb;
+    box-shadow: 0 10px 30px #0009;
   }
 
   .site-mobile-tabs__items {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2px;
-    max-width: 550px;
-    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .site-mobile-tabs__item {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-height: 50px;
-    padding: 4px 2px;
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    color: #c4c8d6;
+    gap: 8px;
+    height: 46px;
+    min-width: 54px;
+    padding: 0 16px;
+    border-radius: 999px;
+    color: #a8a8a8;
     text-decoration: none;
-    font: 600 .69rem/1.2 system-ui, sans-serif;
+    font: 600 .82rem/1 system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .3s ease, color .3s ease;
   }
 
   .site-mobile-tabs__item i {
-    font-size: 1.03rem;
+    font-size: 1.05rem;
+  }
+
+  .site-mobile-tabs__item span {
+    display: none;
   }
 
   .site-mobile-tabs__item[aria-current='page'] {
-    color: #f3f6ff;
-    background: #28334e;
+    padding-inline: 18px;
+    background: #fff;
+    color: #000;
   }
 
-  .site-mobile-tabs__item:hover,
-  .site-mobile-tabs__item:focus-visible {
+  .site-mobile-tabs__item[aria-current='page'] span {
+    display: inline;
+  }
+
+  .site-mobile-tabs__item:not([aria-current='page']):hover,
+  .site-mobile-tabs__item:not([aria-current='page']):focus-visible {
     color: #fff;
   }
 
   .site-mobile-tabs__item:focus-visible {
-    outline: 2px solid #b8d8ff;
-    outline-offset: -2px;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
   }
 
   .navbar .navbar-toggler,
@@ -130,220 +144,6 @@
   }
 
   .pixel-footer.pro-footer {
-    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-@media (max-width: 768px) {
-  .app .hero-section {
-    padding-top: 7.5rem !important;
-  }
-
-  .app .hero-section .hero-title {
-    font-size: clamp(1.6rem, 8.4vw, 3.2rem);
-    margin-bottom: 18px;
-    text-shadow: 0 2px 4px #000;
-    filter: none;
-  }
-
-  .app .hero-section .hero-right .hero-glass-panel {
-    aspect-ratio: auto;
-    height: auto !important;
-    max-width: 385px !important;
-    border-radius: 14px;
-    overflow: hidden;
-  }
-
-  .app .hero-glass-panel .lastfm-widget {
-    height: auto !important;
-    min-height: 230px !important;
-    border-radius: 14px;
-    background: #101321;
-  }
-
-  .app .lastfm-bg,
-  .app .lastfm-overlay {
-    bottom: auto;
-    height: 138px;
-  }
-
-  .app .lastfm-overlay {
-    background: linear-gradient(180deg, #10132188, #101321);
-  }
-
-  .app .lastfm-scanlines {
-    display: none;
-  }
-
-  .app .hero-section .lastfm-content {
-    padding: 18px 15px 21px;
-  }
-
-  .app .lastfm-art-center {
-    width: 104px;
-    height: 104px;
-    margin-bottom: 17px;
-    border: 0;
-    border-radius: 9px;
-  }
-
-  .app .lastfm-status,
-  .app .lastfm-artist {
-    font: 600 .91rem/1.4 system-ui, sans-serif;
-    color: #bcc6dc;
-    animation: none;
-    overflow-wrap: anywhere;
-  }
-
-  .app .lastfm-title-marquee {
-    display: block;
-    width: 100%;
-    animation: none;
-  }
-
-  .app .lastfm-title-text {
-    display: block;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    font: 700 clamp(1.15rem, 6vw, 1.6rem)/1.2 system-ui, sans-serif;
-  }
-
-  .app :is(.lastfm-title-dupe, .lastfm-title-sep) {
-    display: none;
-  }
-
-  .app :is(.game-section, .character-section, .music-section) {
-    padding: clamp(30px, 9vw, 58px) 18px !important;
-  }
-
-  .app :is(.game-container, .character-container, .music-container) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px !important;
-    max-width: 540px !important;
-    padding: 0 !important;
-    margin-inline: auto;
-  }
-
-  .app :is(.game-image, .character-image, .music-image) {
-    width: 100%;
-    max-width: none !important;
-    margin: 0;
-    padding: 0;
-    display: grid !important;
-    place-items: center;
-  }
-
-  .app .game-image video {
-    display: none;
-  }
-
-  .app .home-game-cover {
-    display: block;
-    width: 100%;
-  }
-
-  .app .home-game-cover img {
-    display: block;
-    border-radius: 10px !important;
-  }
-
-  .app .character-image img {
-    width: clamp(150px, 52vw, 245px) !important;
-    height: auto !important;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 10px;
-  }
-
-  .app .music-image img {
-    width: min(66%, 240px) !important;
-    height: auto !important;
-  }
-
-  .app .music-image::after {
-    display: none;
-  }
-
-  .app :is(.game-content, .character-content, .music-content) {
-    padding: 19px;
-    width: 100%;
-    max-width: none;
-    background: #0b0d17e8;
-    border-radius: 10px;
-    text-align: left;
-  }
-
-  .app :is(.game-title, .character-title, .music-title) {
-    margin: 0 0 14px !important;
-    text-align: left;
-    font-size: clamp(.94rem, 4.2vw, 1.3rem) !important;
-    line-height: 1.55;
-  }
-
-  .app :is(.game-description, .character-description, .music-description) {
-    margin: 0 !important;
-    text-align: left;
-    color: #e4e6f0 !important;
-    font: 400 1rem/1.6 system-ui, sans-serif;
-  }
-
-  .app :is(.music-buttons, .game-details) {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 8px;
-    margin: 16px 0 0;
-  }
-
-  .app .music-buttons .pixel-btn,
-  .app .home-game-link {
-    min-height: 44px;
-    padding: 9px 12px;
-    display: inline-flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-    border: 0;
-    border-radius: 10px;
-    background: #252e47;
-  }
-
-  .app .music-buttons .pixel-btn :is(span, i) {
-    color: #fff;
-    animation: none;
-  }
-
-  .app .new-3d-model-section {
-    min-height: 430px;
-    align-items: flex-end;
-    padding: 18px;
-    background-position: 82% top !important;
-  }
-
-  .app .new-3d-model-section::before {
-    background: linear-gradient(180deg, transparent 45%, #0b0d17bf);
-  }
-
-  .app .model-text-content {
-    max-width: 540px;
-    margin: auto;
-    padding: 19px;
-    border: 0;
-    border-radius: 10px;
-    background: #0b0d17ed;
-  }
-
-  .app .level-up-box {
-    margin: 0 0 10px;
-    padding: 0;
-    border: 0;
-    letter-spacing: 0;
-    line-height: 1.55;
-  }
-
-  .app .model-text-content p {
-    font: 400 1rem/1.55 system-ui, sans-serif;
-    color: #e4e6f0;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -1,6 +1,8 @@
 import About from '../../About';
 import DiscordSection from './sections/DiscordSection';
 import { useEffect, useRef, type ReactNode } from 'react';
+import StarrySky from '../../components/StarrySky/StarrySky';
+import './HomeMobile.css';
 import {
   HeroSection,
   UpdatesSection,
@@ -68,6 +70,9 @@ const Home = ({ statusBadge, onMusicReady }: HomeProps) => {
   };
 
   return (
+    <>
+    {/* Phones only: one starry sky fixed behind the whole page (hidden, and paused, on wider screens) */}
+    <StarrySky look="halftone" className="page-sky home-phone-sky" />
     <div className="home-focus" ref={focusRef}>
       <HeroSection
         onScrollDown={handleScrollDown}
@@ -85,6 +90,7 @@ const Home = ({ statusBadge, onMusicReady }: HomeProps) => {
       <GamePreviewSection />
       <ServicesSection />
     </div>
+    </>
   );
 };
 
