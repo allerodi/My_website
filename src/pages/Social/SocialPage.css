@@ -9,6 +9,12 @@
 .social-page > .social-container {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  text-align: center;
 }
 
 .social-title {
@@ -21,89 +27,321 @@
 .social-subtitle {
   color: #e5ddf8;
   font-size: 0.9rem;
-  margin: 0 0 2rem;
+  margin: 0 0 1.25rem;
 }
 
+/* Platforms as compact rows, the same width and style as the collaborations card */
 .social-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.65rem, 2vw, 1.25rem);
-  width: min(100%, 620px);
-  margin-bottom: 2rem;
+  gap: 10px;
+  width: min(100%, 1040px);
+  margin-bottom: 1.75rem;
 }
 
 .social-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1.25rem;
-  background: #101227e8;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  background: #0b0b0be6;
+  border: 1px solid #262626;
+  border-radius: 18px;
   color: #fff;
+  text-align: left;
   text-decoration: none;
   transition: background-color .2s ease, border-color .2s ease;
 }
 
 .social-card:hover {
-  background: #242044;
-  border-color: rgba(255, 255, 255, 0.25);
+  background: #1a1a1a;
+  border-color: #555;
   color: #fff;
 }
 
 .social-card:focus-visible,
-.social-back:focus-visible {
+.social-tracks a:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
 
 .social-card-icon {
-  font-size: 2rem;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #262626;
+  font-size: 1.15rem;
   color: #fff;
 }
 
-/* Redes sin ícono en Font Awesome: sus iniciales en letra pixel, del mismo alto que los íconos. */
+/* Redes sin ícono en Font Awesome: sus iniciales en letra pixel. */
 .social-card-badge {
-  display: inline-grid;
-  place-items: center;
-  height: 2rem;
-  font: 400 1.05rem/1 "Press Start 2P", monospace;
+  font: 400 .62rem/1 "Press Start 2P", monospace;
 }
 
 .social-card-name {
+  align-self: end;
+  overflow: hidden;
   font-weight: 600;
   font-size: 0.95rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .social-card-desc {
-  font-size: 0.75rem;
-  color: #d3cae5;
-}
-
-.social-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #fff;
-  background: #101227e8;
-  border-radius: 8px;
-  padding: .55rem .85rem;
-  font-size: 0.85rem;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.social-back:hover {
-  color: #e7d2ff;
+  align-self: start;
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: #a9a9a9;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .social-card .fa-discord {
   color: #b8b9ff;
 }
 
-@media (max-width: 540px) {
+/* The collaborations card, slimmer on this page */
+.social-page .collab-card {
+  gap: 28px;
+  margin: 0 auto 10px;
+  padding: 26px 30px;
+}
+
+.social-page .collab-eyebrow {
+  margin-bottom: 8px;
+}
+
+.social-page .collab-card .collab-title {
+  margin-bottom: 8px;
+  font-size: clamp(24px, 2.6vw, 32px);
+}
+
+.social-page .collab-card .collab-text {
+  margin-bottom: 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.social-page .collab-areas li {
+  padding: 5px 11px;
+  font-size: 12.5px;
+}
+
+.social-page .collab-row {
+  min-height: 58px;
+  padding: 9px 14px;
+  border-radius: 18px;
+}
+
+.social-page .collab-row__icon {
+  width: 38px;
+  height: 38px;
+}
+
+@media (max-width: 860px) {
   .social-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The track list only shows on phones */
+.social-tracklist {
+  display: none;
+}
+
+/* Phones: the platforms become a track list over the starry sky (music first),
+   and the collaborations card comes after it */
+@media (max-width: 540px) {
+  .social-page {
+    padding: 92px 12px calc(110px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .social-page > .social-container {
+    min-height: 0;
+    padding-inline: 0;
+    text-align: left;
+  }
+
+  .social-title,
+  .social-subtitle,
+  .social-grid {
+    display: none;
+  }
+
+  .social-tracklist {
+    display: block;
+    width: 100%;
+    order: 1;
+  }
+
+  .social-page .collab-card {
+    order: 2;
+    gap: 18px;
+    margin: 14px 0 0;
+    padding: 18px 16px 16px;
+    border-color: #ffffff1c;
+    border-radius: 22px;
+    background: #0a0820d9;
+    backdrop-filter: blur(8px);
+  }
+
+  .social-page .collab-card .collab-title {
+    font-size: 23px;
+  }
+
+  .social-page .collab-card .collab-text {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .social-page .collab-areas {
+    gap: 6px;
+  }
+
+  .social-page .collab-areas li {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .social-page .collab-row {
+    min-height: 56px;
+    padding: 8px 12px;
+    border-color: #ffffff17;
+    background: #ffffff0d;
+  }
+
+  .social-tracklist__title {
+    margin: 0 6px 8px;
+    color: #fff;
+    font: 400 18px/1.5 'Press Start 2P', monospace;
+  }
+
+  .social-tracklist__sub {
+    margin: 0 6px 18px;
+    color: #e5ddf8;
+    font-size: 14px;
+  }
+
+  .social-tracks {
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid #ffffff1c;
+    border-radius: 22px;
+    background: #0a0820d9;
+    backdrop-filter: blur(8px);
+  }
+
+  .social-tracks li + li a {
+    border-top: 1px solid #ffffff12;
+  }
+
+  .social-tracks a {
+    display: grid;
+    grid-template-columns: 18px 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .social-tracks a:hover {
+    background: #ffffff0a;
+    color: #fff;
+  }
+
+  .social-tracks__n {
+    color: #8f86b8;
+    font: 400 13px 'Pixelify Sans', monospace;
+    text-align: right;
+  }
+
+  .social-tracks__tile {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .social-tracks__icon {
+    font-size: 20px;
+  }
+
+  .social-tracks__icon.social-card-badge {
+    font-size: 10px;
+  }
+
+  .social-tracks__text {
+    display: grid;
+    min-width: 0;
+  }
+
+  .social-tracks__text b {
+    overflow: hidden;
+    font-size: 15.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .social-tracks__text > span {
+    overflow: hidden;
+    color: #a99fd0;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .social-tracks__handle {
+    padding-right: 4px;
+    color: #a99fd0;
+    font: 400 12px 'Pixelify Sans', monospace;
+  }
+
+  /* Spotify plays, like a song in a list */
+  .social-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 13px;
+    margin-left: 7px;
+    vertical-align: -1px;
+  }
+
+  .social-eq i {
+    width: 3px;
+    height: 4px;
+    background: #1db954;
+    animation: social-eq 1s ease-in-out infinite;
+  }
+
+  .social-eq i:nth-child(2) {
+    animation-delay: -.3s;
+  }
+
+  .social-eq i:nth-child(3) {
+    animation-delay: -.6s;
+  }
+}
+
+@keyframes social-eq {
+  0%, 100% { height: 4px; }
+  50% { height: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-eq i {
+    height: 9px;
+    animation: none;
   }
 }

@@ -184,7 +184,7 @@
 /* Social page: the card sits above the platform grid */
 .social-page .collab-card {
   width: 100%;
-  margin: 0 auto 2.5rem;
+  margin: 0 auto 10px;
 }
 
 @media (max-width: 860px) {
