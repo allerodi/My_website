@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import '../../App.css';
 import './SocialPage.css';
 import SunsetSky from '../../components/SunsetSky/SunsetSky';
+import CollabCard from '../../components/Collab/CollabCard';
 
 interface SocialLink {
   name: string;
@@ -86,6 +87,8 @@ const SocialPage = () => {
       >
         <h1 className="social-title">AlleRoDi en redes</h1>
         <p className="social-subtitle">Encuéntrame en todas mis plataformas</p>
+
+        <CollabCard headingId="social-colabora-heading" />
 
         <div className="social-grid">
           {socialLinks.map((item) => (

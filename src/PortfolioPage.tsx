@@ -2,10 +2,6 @@ import type { ReactNode } from 'react';
 import StarrySky from './components/StarrySky/StarrySky';
 import './PortfolioPage.css';
 
-export function PortfolioLink({ href, children }: { href: string; children: ReactNode }) {
-  return <a className="portfolio-link" href={href} target="_blank" rel="noreferrer">{children}<span aria-hidden="true">↗︎</span></a>;
-}
-
 /** Velos de luz que bajan desde la esquina superior derecha, como seda en el espacio. */
 function LightRibbons() {
   return (
@@ -58,15 +54,12 @@ function LightRibbons() {
   );
 }
 
-export default function PortfolioPage({ title, children }: { title: string; children: ReactNode }) {
+export default function PortfolioPage({ children }: { children: ReactNode }) {
   return (
       <main className="portfolio-page">
         <LightRibbons />
         <StarrySky look="soft" className="page-sky" />
         <div className="portfolio-shell">
-          <header className="portfolio-banner">
-            <h1>{title}</h1>
-          </header>
           {children}
         </div>
       </main>

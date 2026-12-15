@@ -1,0 +1,214 @@
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('/galeria/PixelifySans.ttf') format('truetype');
+  font-display: swap;
+}
+
+.collab-section {
+  position: relative;
+  padding: 96px 20px;
+  background: #000;
+}
+
+.collab-card {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 40px;
+  border: 1px solid #2a2a2a;
+  border-radius: 28px;
+  background: #0b0b0be6;
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-align: left;
+}
+
+.collab-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: #bdbdbd;
+  font: 400 13px/1.2 'Pixelify Sans', monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.collab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #25d366;
+  box-shadow: 0 0 0 4px #25d36626;
+}
+
+.collab-card .collab-title {
+  margin: 0 0 12px;
+  color: #fff;
+  font: 800 clamp(28px, 3.4vw, 42px)/1.08 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: -.02em;
+  text-align: left;
+}
+
+.collab-card .collab-text {
+  margin: 0 0 18px;
+  color: #bdbdbd;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.collab-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collab-areas li {
+  padding: 7px 12px;
+  border: 1px solid #333;
+  border-radius: 999px;
+  color: #ccc;
+  font-size: 13px;
+}
+
+.collab-card__contact {
+  display: grid;
+  gap: 10px;
+}
+
+.collab-whatsapp {
+  display: grid;
+  gap: 10px;
+}
+
+.collab-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 16px;
+  border: 1px solid #262626;
+  border-radius: 20px;
+  background: #141414;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+
+.collab-row:hover,
+.collab-row:focus-visible {
+  border-color: #555;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.collab-row:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.collab-row:disabled {
+  cursor: default;
+}
+
+.collab-row__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #262626;
+  color: #fff;
+  font-size: 18px;
+}
+
+.collab-row--whatsapp .collab-row__icon {
+  background: #25d366;
+  color: #000;
+  font-size: 22px;
+}
+
+.collab-row__icon--discord {
+  background: #5865f2;
+}
+
+.collab-row__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.collab-row__text b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.collab-row__text span {
+  overflow: hidden;
+  color: #9a9a9a;
+  font-size: 13.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.collab-row__arrow {
+  color: #777;
+}
+
+.collab-row__go:not(:empty) {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.collab-turnstile {
+  min-height: 65px;
+}
+
+/* Social page: the card sits above the platform grid */
+.social-page .collab-card {
+  width: 100%;
+  margin: 0 auto 2.5rem;
+}
+
+@media (max-width: 860px) {
+  .collab-card {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 24px 18px;
+  }
+}
+
+/* Phone Home (design B): no card, same look as the other sections */
+@media (max-width: 768px) {
+  .app .home-focus > .collab-section {
+    padding-bottom: 32px !important;
+  }
+
+  .app .home-focus .collab-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .app .home-focus .collab-eyebrow {
+    margin-bottom: 12px;
+  }
+}

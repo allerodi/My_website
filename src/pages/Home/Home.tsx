@@ -2,6 +2,7 @@ import About from '../../About';
 import DiscordSection from './sections/DiscordSection';
 import { useEffect, useRef, type ReactNode } from 'react';
 import StarrySky from '../../components/StarrySky/StarrySky';
+import CollabCard from '../../components/Collab/CollabCard';
 import './HomeMobile.css';
 import {
   HeroSection,
@@ -89,6 +90,9 @@ const Home = ({ statusBadge, onMusicReady }: HomeProps) => {
       <CharacterSection />
       <GamePreviewSection />
       <ServicesSection />
+      <section id="colabora" className="collab-section" aria-labelledby="colabora-heading">
+        <CollabCard />
+      </section>
     </div>
     </>
   );

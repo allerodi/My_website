@@ -1,72 +1,62 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
+import './Footer.css';
+
+const pages = [
+  { to: '/', label: 'Inicio' },
+  { to: '/creations', label: 'Proyectos' },
+  { to: '/music', label: 'Música' },
+  { to: '/social', label: 'Redes' },
+];
+
+const platforms = [
+  { name: 'Spotify', url: 'https://open.spotify.com/artist/2zU4sGIwSViMGRnwMSlD1j', icon: 'fab fa-spotify' },
+  { name: 'SoundCloud', url: 'https://soundcloud.com/allerodi', icon: 'fab fa-soundcloud' },
+  { name: 'Discord', url: 'https://discord.gg/puXfPCyZw7', icon: 'fab fa-discord' },
+  { name: 'itch.io', url: 'https://allerodi.itch.io/', icon: 'fas fa-gamepad' },
+  { name: 'GitHub', url: 'https://github.com/allerodi', icon: 'fab fa-github' },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/allerodi', icon: 'fab fa-linkedin' },
+  { name: 'Patreon', url: 'https://www.patreon.com/Allerodi', icon: 'fab fa-patreon' },
+];
 
 const Footer = () => (
-  <footer className="pixel-footer pro-footer">
-    <div className="footer-container">
-      <div className="footer-main">
-        <div className="footer-col footer-contact">
-          <h3 className="footer-title">Contacto</h3>
-          <p className="footer-text">
-            Email: <a href="mailto:allerodi.music@gmail.com">allerodi.music@gmail.com</a>
-          </p>
-          <div className="footer-social">
-            <a
-              href="https://github.com/Al3Dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-link"
-            >
-              <i className="fab fa-github"></i>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/allerodi"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-link"
-            >
-              <i className="fab fa-linkedin"></i>
-            </a>
-            <a
-              href="https://twitter.com/allerodi"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-link"
-            >
-              <i className="fab fa-twitter"></i>
-            </a>
-            <a
-              href="https://open.spotify.com/artist/2zU4sGIwSViMGRnwMSlD1j"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-social-link"
-            >
-              <i className="fab fa-spotify"></i>
-            </a>
-          </div>
+  <footer className="site-footer">
+    <div className="site-footer__inner">
+      <div className="site-footer__top">
+        <div className="site-footer__brand">
+          <Link to="/" className="site-footer__name">AlleRoDi</Link>
+          <p>Música, videojuegos, arte y desarrollo web.</p>
+          <a className="site-footer__mail" href="mailto:allerodi.music@gmail.com">
+            <i className="fas fa-envelope" aria-hidden="true" /> allerodi.music@gmail.com
+          </a>
         </div>
-        <div className="footer-col footer-newsletter">
-          <h3 className="footer-title">Newsletter</h3>
-          <form className="footer-form">
-            <input type="email" placeholder="Tu email" className="footer-input" />
-            <button type="submit" className="footer-btn">
-              Suscribirse
-            </button>
-          </form>
-          <p className="footer-text">Recibe novedades y lanzamientos de AlleRoDi.</p>
+
+        <nav className="site-footer__links" aria-label="Páginas">
+          <h2>Explorar</h2>
+          {pages.map(page => <Link key={page.to} to={page.to}>{page.label}</Link>)}
+          <a href="/galeria/">Galería 3D</a>
+        </nav>
+
+        <div className="site-footer__links">
+          <h2>Colabora</h2>
+          <Link to="/social">Acepto colaboraciones</Link>
+          <a href="https://discord.gg/puXfPCyZw7" target="_blank" rel="noopener noreferrer">Únete a Discord</a>
+          <a href="https://allerodi.itch.io/fly-out" target="_blank" rel="noopener noreferrer">Juega Fly Out</a>
         </div>
       </div>
-      <div className="footer-bottom">
-        <p className="footer-copyright">
-          &copy; 2024 AlleRoDi. Todos los derechos reservados. |{' '}
-          <a href="/galeria/" style={{ color: 'inherit' }}>
-            Galería de arte 3D
-          </a>{' '}
-          |{' '}
-          <Link to="/admin" style={{ color: '#666', textDecoration: 'none', fontSize: '0.8rem' }}>
-            Admin
-          </Link>
-        </p>
+
+      <ul className="site-footer__platforms" aria-label="Mis plataformas">
+        {platforms.map(platform => (
+          <li key={platform.name}>
+            <a href={platform.url} target="_blank" rel="noopener noreferrer" aria-label={platform.name} title={platform.name}>
+              <i className={platform.icon} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div className="site-footer__bottom">
+        <span>© {new Date().getFullYear()} AlleRoDi. Todos los derechos reservados.</span>
+        <Link to="/admin" className="site-footer__admin">Admin</Link>
       </div>
     </div>
   </footer>

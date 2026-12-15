@@ -58,6 +58,12 @@
 }
 
 @media (max-width: 991px) {
+  /* The name only sits at the top of the page and scrolls away with it;
+     the floating tab bar below does the navigation. */
+  .navbar.fixed-top {
+    position: absolute !important;
+  }
+
   .navbar.fixed-top .container {
     border: 0;
     border-radius: 0;
