@@ -28,7 +28,8 @@ interface Project {
   status?: string;
   size: 'big' | 'square' | 'long';
   tile: { src?: string; alt: string; fit?: 'logo' };
-  shot: { src?: string };
+  /** position: which part of the picture stays in view when the frame crops it. */
+  shot: { src?: string; position?: string };
   description: string;
   facts: string[];
   actions: Action[];
@@ -60,8 +61,8 @@ const projects: Project[] = [
   },
   {
     id: 'soundtracks', title: 'Bandas sonoras', kind: 'music', category: 'Música para videojuegos', size: 'square',
-    tile: { src: '/assets/Albums.png', alt: '' },
-    shot: { src: '/assets/Albums.png' },
+    tile: { src: '/assets/soundtracks-star.webp', alt: '' },
+    shot: { src: '/assets/soundtracks-star.webp', position: '50% 22%' },
     description: 'Escucha las tres piezas que compuse para Fly Out y el sencillo Hardstrike Arena.',
     facts: ['3 piezas de Fly Out', 'Hardstrike Arena'],
     actions: [
@@ -112,6 +113,13 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
 
   useEffect(() => () => document.documentElement.classList.remove('project-sheet-open'), []);
 
+  // Closing is handled here as well as in onClose, so it never waits on the dialog's close event.
+  const closeSheet = () => {
+    dialog.current?.close();
+    document.documentElement.classList.remove('project-sheet-open');
+    onClose();
+  };
+
   return (
     <dialog
       ref={dialog}
@@ -123,13 +131,13 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
       }}
       onClick={event => {
         // A click on the dimmed area around the sheet closes it.
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (event.target === event.currentTarget) closeSheet();
       }}
     >
       {project && (
         <div className={`project-sheet__inner${playing ? ' is-playing' : ''}`}>
           <span className="project-sheet__grab" aria-hidden="true" />
-          <button type="button" className="project-sheet__close" aria-label="Cerrar" onClick={() => dialog.current?.close()}>
+          <button type="button" className="project-sheet__close" aria-label="Cerrar" onClick={closeSheet}>
             <i className="fas fa-xmark" aria-hidden="true" />
           </button>
 
@@ -137,7 +145,7 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
             {playing ? (
               <iframe src="/fly-out/index.html" title="Jugar Fly Out" allow="fullscreen; autoplay" />
             ) : project.shot.src ? (
-              <img src={project.shot.src} alt="" />
+              <img src={project.shot.src} alt="" style={{ objectPosition: project.shot.position }} />
             ) : (
               <MechArt />
             )}
@@ -188,6 +196,16 @@ export default function Creations() {
     projects.find(project => `#${project.id}` === window.location.hash)?.id);
   const shown = projects.filter(project => filter === 'all' || project.kind === filter);
   const open = projects.find(project => project.id === openId);
+
+  // Following a #project link while already on the page opens that project too.
+  useEffect(() => {
+    const onHash = () => {
+      const id = projects.find(project => `#${project.id}` === window.location.hash)?.id;
+      if (id) setOpenId(id);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
   useEffect(() => {
     const url = `${window.location.pathname}${window.location.search}${openId ? `#${openId}` : ''}`;
