@@ -84,6 +84,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: calc((100cqw - 32px) / 3);
   gap: 16px;
+  max-width: none;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -226,6 +227,130 @@
   filter: invert(1);
 }
 
+/* My 3D character on a lit stage */
+.project-avatar {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 46% 9% at 50% 88%, #fff6 0%, transparent 100%),
+    radial-gradient(circle at 50% 38%, #ff9a3d 0%, #e0457b 42%, #4a1d6e 100%);
+}
+
+.project-avatar .dancing-avatar {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  width: 52%;
+  height: 92%;
+  transform: translateX(-50%);
+}
+
+/* In the mosaic he is closer, cut at the knees, so the name does not cover him */
+.project-tile .project-avatar .dancing-avatar {
+  top: 4%;
+  width: 66%;
+  height: 124%;
+}
+
+/* ---------- Discography ---------- */
+.discography {
+  margin-top: 56px;
+}
+
+.discography h2 {
+  margin: 0 0 20px;
+  color: #fff;
+  font: 800 clamp(26px, 3vw, 34px)/1.1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: -.02em;
+}
+
+/* The newest one takes 2×2 and the other ten fill the two rows beside it */
+.discography ul {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 24px 16px;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.discography li:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.discography button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #fff;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.discography img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  object-fit: cover;
+  transition: transform .2s ease;
+}
+
+.discography li:first-child img {
+  border-radius: 22px;
+}
+
+.discography button:hover img {
+  transform: translateY(-3px);
+}
+
+.discography button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.discography b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.discography small {
+  display: block;
+  margin-top: 3px;
+  color: #a8a8a8;
+  font-size: 13px;
+}
+
+.discography li:first-child b {
+  font-size: 24px;
+  letter-spacing: -.01em;
+}
+
+.discography li:first-child small {
+  font-size: 15px;
+}
+
+@media (min-width: 721px) and (max-width: 1000px) {
+  .discography ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 /* ---------- Project sheet ---------- */
 html.project-sheet-open {
   overflow: hidden;
@@ -306,6 +431,16 @@ html.project-sheet-open {
   height: 100%;
   border: 0;
   object-fit: cover;
+}
+
+/* Covers and the character are shown whole */
+.project-sheet__inner.is-square {
+  grid-template-columns: 1fr 1fr;
+}
+
+.is-square .project-sheet__shot {
+  min-height: 0;
+  aspect-ratio: 1;
 }
 
 .project-sheet__play {
@@ -529,6 +664,37 @@ html.project-sheet-open {
     border-radius: 20px;
   }
 
+  .project-sheet__inner.is-square {
+    grid-template-columns: 1fr;
+  }
+
+  .is-square .project-sheet__shot {
+    width: min(100%, 46dvh);
+    margin: 0 auto;
+    aspect-ratio: 1;
+  }
+
+  .discography {
+    margin-top: 36px;
+  }
+
+  .discography ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+
+  .discography b {
+    font-size: 13.5px;
+  }
+
+  .discography small {
+    font-size: 12px;
+  }
+
+  .discography li:first-child b {
+    font-size: 20px;
+  }
+
   .project-sheet__body {
     padding: 16px 0 0;
   }
@@ -552,7 +718,8 @@ html.project-sheet-open {
   }
 
   .project-tile > button,
-  .project-tile > button > img {
+  .project-tile > button > img,
+  .discography img {
     transition: none;
   }
 }

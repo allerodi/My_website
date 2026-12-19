@@ -17,6 +17,7 @@ const CANVAS_HEIGHT = 1.26;
 
 export interface Stage {
   nextDance: () => Promise<void>;
+  setPaused: (value: boolean) => void;
   dispose: () => void;
 }
 
@@ -99,6 +100,7 @@ export async function createStage(canvas: HTMLCanvasElement, model: ArrayBuffer,
   let frame = 0;
   let last = 0;
   let onScreen = false;
+  let paused = false;
 
   const tick = (time: number) => {
     frame = requestAnimationFrame(tick);
@@ -109,7 +111,7 @@ export async function createStage(canvas: HTMLCanvasElement, model: ArrayBuffer,
     draw();
   };
   const sync = () => {
-    const run = onScreen && !document.hidden;
+    const run = onScreen && !paused && !document.hidden;
     if (run && !frame) {
       last = performance.now() / 1000;
       frame = requestAnimationFrame(tick);
@@ -143,6 +145,10 @@ export async function createStage(canvas: HTMLCanvasElement, model: ArrayBuffer,
       next.reset().play();
       next.crossFadeFrom(current, FADE, false);
       current = next;
+    },
+    setPaused(value) {
+      paused = value;
+      sync();
     },
     dispose() {
       onScreen = false;

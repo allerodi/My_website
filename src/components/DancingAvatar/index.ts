@@ -1,1 +1,1 @@
-export { default } from './DancingAvatar';
+export { default, prefersStill } from './DancingAvatar';

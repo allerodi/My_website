@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PortfolioPage from './PortfolioPage';
-import cyberCat from './assets/CyberCat.webp';
+import DancingAvatar, { prefersStill } from './components/DancingAvatar';
+import { releases, type Release } from './releases';
 import './Creations.css';
 
 /**
@@ -9,7 +10,7 @@ import './Creations.css';
  * sube desde abajo; en computadora se abre en medio de la pantalla.
  */
 
-type Kind = 'games' | 'music' | 'software';
+type Kind = 'games' | 'music' | '3d' | 'software';
 
 interface Action {
   label: string;
@@ -30,7 +31,11 @@ interface Project {
   tile: { src?: string; alt: string; fit?: 'logo' };
   /** position: which part of the picture stays in view when the frame crops it. */
   shot: { src?: string; position?: string };
-  description: string;
+  /** My 3D character, dancing live instead of a picture. */
+  avatar?: boolean;
+  /** An album cover: shown whole and square in the sheet. */
+  cover?: boolean;
+  description?: string;
   facts: string[];
   actions: Action[];
 }
@@ -49,15 +54,12 @@ const projects: Project[] = [
     ],
   },
   {
-    id: 'cyber-cat', title: 'Cyber Cat', kind: 'music', category: 'Música electrónica', size: 'square',
-    tile: { src: cyberCat, alt: '' },
-    shot: { src: cyberCat },
-    description: 'Dos versiones de una misma pista: nightcore y slowed & reverb. Explora también las seis canciones del EP Missing Tracks.',
-    facts: ['Nightcore', 'Slowed & reverb', 'EP Missing Tracks'],
-    actions: [
-      { label: 'Escuchar en Spotify', href: 'https://open.spotify.com/artist/2zU4sGIwSViMGRnwMSlD1j', icon: 'fab fa-spotify', primary: true },
-      { label: 'Discografía', href: 'https://music.apple.com/us/artist/allerodi/1556014355', icon: 'fab fa-apple' },
-    ],
+    id: 'personaje-3d', title: 'Mi personaje', kind: '3d', category: 'Personaje 3D', size: 'square', avatar: true,
+    tile: { alt: '' },
+    shot: {},
+    description: 'Este soy yo en 3D, bailando en vivo dentro de la página. Tócalo y cambia de baile.',
+    facts: ['3D', 'Animado', 'En vivo'],
+    actions: [],
   },
   {
     id: 'soundtracks', title: 'Bandas sonoras', kind: 'music', category: 'Música para videojuegos', size: 'square',
@@ -84,10 +86,27 @@ const projects: Project[] = [
   },
 ];
 
+/** A release opens in the same sheet as a project. */
+const releaseProject = (release: Release): Project => ({
+  id: release.id, title: release.title, kind: 'music', category: release.type, status: String(release.year), size: 'square', cover: true,
+  tile: { src: release.cover, alt: '' },
+  shot: { src: release.coverLarge },
+  description: release.note,
+  facts: [],
+  actions: [
+    ...(release.spotify ? [{ label: 'Spotify', href: release.spotify, icon: 'fab fa-spotify', primary: true }] : []),
+    { label: 'Apple Music', href: release.apple, icon: 'fab fa-apple', primary: !release.spotify },
+  ],
+});
+
+const everything: Project[] = [...projects, ...releases.map(releaseProject)];
+const fromHash = () => everything.find(project => `#${project.id}` === window.location.hash)?.id;
+
 const filters: { id: Kind | 'all'; label: string }[] = [
   { id: 'all', label: 'Todos' },
   { id: 'games', label: 'Videojuegos' },
   { id: 'music', label: 'Música' },
+  { id: '3d', label: '3D' },
   { id: 'software', label: 'Software' },
 ];
 
@@ -99,6 +118,7 @@ function MechArt() {
 function ProjectSheet({ project, onClose }: { project: Project | undefined; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [dance, setDance] = useState(0);
 
   useEffect(() => {
     const element = dialog.current;
@@ -135,7 +155,7 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
       }}
     >
       {project && (
-        <div className={`project-sheet__inner${playing ? ' is-playing' : ''}`}>
+        <div className={`project-sheet__inner${playing ? ' is-playing' : ''}${project.cover || project.avatar ? ' is-square' : ''}`}>
           <span className="project-sheet__grab" aria-hidden="true" />
           <button type="button" className="project-sheet__close" aria-label="Cerrar" onClick={closeSheet}>
             <i className="fas fa-xmark" aria-hidden="true" />
@@ -144,8 +164,10 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
           <div className="project-sheet__shot">
             {playing ? (
               <iframe src="/fly-out/index.html" title="Jugar Fly Out" allow="fullscreen; autoplay" />
+            ) : project.avatar ? (
+              <span className="project-avatar"><DancingAvatar dance={dance} /></span>
             ) : project.shot.src ? (
-              <img src={project.shot.src} alt="" style={{ objectPosition: project.shot.position }} />
+              <img key={project.id} src={project.shot.src} alt="" style={{ objectPosition: project.shot.position }} />
             ) : (
               <MechArt />
             )}
@@ -159,11 +181,19 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
           <div className="project-sheet__body">
             <p className="project-eyebrow">{project.category}{project.status && ` · ${project.status}`}</p>
             <h2 id="project-sheet-title">{project.title}</h2>
-            <p className="project-sheet__text">{project.description}</p>
-            <ul className="project-sheet__facts" aria-label="Datos">
-              {project.facts.map(fact => <li key={fact}>{fact}</li>)}
-            </ul>
+            {project.description && <p className="project-sheet__text">{project.description}</p>}
+            {project.facts.length > 0 && (
+              <ul className="project-sheet__facts" aria-label="Datos">
+                {project.facts.map(fact => <li key={fact}>{fact}</li>)}
+              </ul>
+            )}
             <div className="project-sheet__actions">
+              {project.avatar && !prefersStill() && (
+                <button type="button" className="project-pill project-pill--primary" onClick={() => setDance(value => value + 1)}>
+                  <i className="fas fa-music" aria-hidden="true" />
+                  Cambiar baile
+                </button>
+              )}
               {project.actions.map(action => action.play ? (
                 <button key={action.label} type="button" className="project-pill project-pill--primary" onClick={() => setPlaying(value => !value)}>
                   <i className={playing ? 'fas fa-stop' : action.icon} aria-hidden="true" />
@@ -192,15 +222,15 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
 export default function Creations() {
   const [filter, setFilter] = useState<Kind | 'all'>('all');
   // A link like /creations#fly-out opens that project's sheet.
-  const [openId, setOpenId] = useState<string | undefined>(() =>
-    projects.find(project => `#${project.id}` === window.location.hash)?.id);
-  const shown = projects.filter(project => filter === 'all' || project.kind === filter);
-  const open = projects.find(project => project.id === openId);
+  const [openId, setOpenId] = useState<string | undefined>(fromHash);
+  // The soundtracks are also in the discography, so "Música" shows only the covers.
+  const shown = projects.filter(project => filter === 'all' || (filter !== 'music' && project.kind === filter));
+  const open = everything.find(project => project.id === openId);
 
   // Following a #project link while already on the page opens that project too.
   useEffect(() => {
     const onHash = () => {
-      const id = projects.find(project => `#${project.id}` === window.location.hash)?.id;
+      const id = fromHash();
       if (id) setOpenId(id);
     };
     window.addEventListener('hashchange', onHash);
@@ -218,7 +248,7 @@ export default function Creations() {
         <div>
           <p className="project-eyebrow">Proyectos</p>
           <h1>Lo que he creado</h1>
-          <p className="projects-count">{projects.length} proyectos · elige uno para verlo</p>
+          <p className="projects-count">{projects.length} proyectos y {releases.length} discos. Elige uno para verlo.</p>
         </div>
         <div className="projects-filters" role="group" aria-label="Filtrar proyectos">
           {filters.map(item => (
@@ -229,11 +259,13 @@ export default function Creations() {
         </div>
       </header>
 
-      <ul className="projects-grid" aria-label="Proyectos">
+      {shown.length > 0 && <ul className="projects-grid" aria-label="Proyectos">
         {shown.map(project => (
           <li key={project.id} className={`project-tile project-tile--${project.size}`}>
             <button type="button" aria-haspopup="dialog" onClick={() => setOpenId(project.id)}>
-              {project.tile.src ? (
+              {project.avatar ? (
+                <span className="project-avatar"><DancingAvatar tappable={false} paused={open !== undefined} /></span>
+              ) : project.tile.src ? (
                 <img
                   className={project.tile.fit === 'logo' ? 'project-tile__logo' : undefined}
                   src={project.tile.src}
@@ -257,7 +289,24 @@ export default function Creations() {
             </button>
           </li>
         ))}
-      </ul>
+      </ul>}
+
+      {(filter === 'all' || filter === 'music') && (
+        <section className="discography" aria-labelledby="discography-title">
+          <h2 id="discography-title">Discografía</h2>
+          <ul>
+            {releases.map((release, index) => (
+              <li key={release.id}>
+                <button type="button" aria-haspopup="dialog" onClick={() => setOpenId(release.id)}>
+                  <img src={index ? release.cover : release.coverLarge} alt="" width={300} height={300} loading="lazy" decoding="async" />
+                  <b>{release.title}</b>
+                  <small>{index ? `${release.year} · ${release.type}` : `Lo más nuevo · ${release.type}`}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <ProjectSheet project={open} onClose={() => setOpenId(undefined)} />
     </PortfolioPage>

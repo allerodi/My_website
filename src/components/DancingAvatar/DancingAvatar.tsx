@@ -22,7 +22,7 @@ function whenIdle(task: () => void) {
 }
 
 /** People who ask for less motion or less data keep the still picture. */
-function prefersStill() {
+export function prefersStill() {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches || connection?.saveData === true;
 }
@@ -31,7 +31,16 @@ function prefersStill() {
  * My 3D character dancing. A light picture shows at once and the 3D version
  * takes its place when it is ready. Tapping it changes the dance.
  */
-export default function DancingAvatar() {
+interface Props {
+  /** Whether tapping the character changes the dance. */
+  tappable?: boolean;
+  /** Stops drawing, for when something covers the character. */
+  paused?: boolean;
+  /** Changes the dance every time this number goes up. */
+  dance?: number;
+}
+
+export default function DancingAvatar({ tappable = true, paused = false, dance = 0 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<Stage | null>(null);
   const [ready, setReady] = useState(false);
@@ -73,11 +82,14 @@ export default function DancingAvatar() {
     };
   }, []);
 
+  useEffect(() => { if (ready) stageRef.current?.setPaused(paused); }, [paused, ready]);
+  useEffect(() => { if (dance) void stageRef.current?.nextDance(); }, [dance]);
+
   return (
     <div className={`dancing-avatar${ready ? ' is-ready' : ''}`}>
       <img className="dancing-avatar__poster" src={poster} alt="" width={480} height={560} decoding="async" />
       <canvas ref={canvasRef} aria-hidden="true" />
-      {ready && (
+      {ready && tappable && (
         <button
           type="button"
           className="dancing-avatar__tap"
