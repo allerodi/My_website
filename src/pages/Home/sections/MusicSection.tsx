@@ -2,7 +2,7 @@ const MusicSection = () => (
   <section className="music-section">
     <div className="music-container">
       <div className="music-image">
-        <img src="/assets/Albums.png" alt="AlleRoDI Albums" />
+        <img src="/assets/Albums.webp" alt="AlleRoDI Albums" width={1205} height={827} loading="lazy" decoding="async" />
       </div>
       <div className="music-content">
         <h2 className="music-title">Mi música</h2>

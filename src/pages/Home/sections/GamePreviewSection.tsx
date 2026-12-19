@@ -7,7 +7,7 @@ const GamePreviewSection = () => (
         <video
           controls
           preload="none"
-          poster="/assets/fly-out-title.png"
+          poster="/assets/fly-out-title.webp"
           playsInline
           style={{
             width: '100%',
@@ -21,7 +21,7 @@ const GamePreviewSection = () => (
           Tu navegador no soporta el elemento de video.
         </video>
         <Link className="home-game-cover" to="/creations" aria-label="Ver Fly Out en Proyectos">
-          <img src="/assets/fly-out-title.png" alt="" loading="lazy" />
+          <img src="/assets/fly-out-title.webp" alt="" loading="lazy" />
         </Link>
       </div>
       <div className="game-content">

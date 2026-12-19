@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import SlidingText from './SlidingText';
 import StarrySky from '../../../components/StarrySky/StarrySky';
 import { NowPlayingWidget } from '../../../components/MusicPlayer';
+import DancingAvatar from '../../../components/DancingAvatar';
 
 interface HeroSectionProps {
   onScrollDown: () => void;
@@ -34,6 +35,7 @@ const HeroSection = ({ onScrollDown, onMusicReady, statusBadge }: HeroSectionPro
             </div>
           </div>
         </div>
+        <DancingAvatar />
         <div className="hero-right">
           <div className="hero-glass-panel">
             <NowPlayingWidget onReady={onMusicReady} />

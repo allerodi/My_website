@@ -1,4 +1,4 @@
-import Bg3DImage from '../../../assets/3Dimage.png';
+import Bg3DImage from '../../../assets/3Dimage.webp';
 
 const New3DModelSection = () => (
   <section

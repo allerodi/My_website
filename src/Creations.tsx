@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import PortfolioPage from './PortfolioPage';
-import cyberCat from './assets/CyberCat.png';
+import cyberCat from './assets/CyberCat.webp';
 import './Creations.css';
 
 /**
@@ -38,7 +38,7 @@ interface Project {
 const projects: Project[] = [
   {
     id: 'fly-out', title: 'Fly Out', kind: 'games', category: 'Videojuego', status: 'En desarrollo', size: 'big',
-    tile: { src: '/assets/fly-out-title.png', alt: 'Logo amarillo de Fly Out sobre un cielo azul de pixel art', fit: 'logo' },
+    tile: { src: '/assets/fly-out-title.webp', alt: 'Logo amarillo de Fly Out sobre un cielo azul de pixel art', fit: 'logo' },
     shot: { src: '/assets/fly-out-cover.webp' },
     description: 'Elige una isla y despega en esta aventura de vuelo en pixel art, con música original mía. Se juega directo en el navegador.',
     facts: ['Pixel art', 'Navegador', 'Música original'],

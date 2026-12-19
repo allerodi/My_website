@@ -6,6 +6,7 @@ const GallerySection = () => (
     <div className="gallery-container">
       <div className="video-container">
         <iframe
+          loading="lazy"
           src="https://www.youtube.com/embed/cN1zF62wHVU?si=Q_ZRD6cfaK-8ZMA9"
           title="YouTube video player"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -20,22 +21,22 @@ const GallerySection = () => (
         </p>
         <div className="gallery-grid">
           <div className="gallery-item">
-            <div className="gallery-image" style={{ backgroundImage: "url('/assets/Life.jpeg')" }}></div>
+            <div className="gallery-image" style={{ backgroundImage: "url('/assets/Life.webp')" }}></div>
             <div className="gallery-item-title">AlleRoDI</div>
           </div>
           <div className="gallery-item">
             <div
               className="gallery-image"
-              style={{ backgroundImage: "url('/assets/AloneInside.jpeg')" }}
+              style={{ backgroundImage: "url('/assets/AloneInside.webp')" }}
             ></div>
             <div className="gallery-item-title">Proyecto 2</div>
           </div>
           <div className="gallery-item">
-            <div className="gallery-image" style={{ backgroundImage: "url('/assets/Angry.jpeg')" }}></div>
+            <div className="gallery-image" style={{ backgroundImage: "url('/assets/Angry.webp')" }}></div>
             <div className="gallery-item-title">Proyecto 3</div>
           </div>
           <div className="gallery-item">
-            <div className="gallery-image" style={{ backgroundImage: "url('/assets/Fight.jpeg')" }}></div>
+            <div className="gallery-image" style={{ backgroundImage: "url('/assets/Fight.webp')" }}></div>
             <div className="gallery-item-title">Proyecto 4</div>
           </div>
         </div>

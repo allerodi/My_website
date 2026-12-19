@@ -53,10 +53,23 @@ function useSectionFocus() {
       }
     }, { rootMargin: '-45% 0px -45% 0px' });
 
+    // Los fondos de cada sección se descargan poco antes de llegar a ella.
+    const loader = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-near');
+        loader.unobserve(entry.target);
+      }
+    }, { rootMargin: '900px 0px' });
+
     paint();
-    for (const section of sections) observer.observe(section);
+    for (const section of sections) {
+      observer.observe(section);
+      loader.observe(section);
+    }
     return () => {
       observer.disconnect();
+      loader.disconnect();
       for (const section of sections) section.classList.remove('is-unfocused');
     };
   }, []);

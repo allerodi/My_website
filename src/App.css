@@ -112,6 +112,16 @@ html, body {
   object-fit: cover !important;
 }
 
+/* Album covers: the picture has its own transparent shape, so no frame. */
+.music-image img {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.music-image::after {
+  display: none;
+}
+
 .character-image,
 .music-image,
 .game-image {
@@ -163,7 +173,7 @@ html, body {
 .gallery-section {
   padding: 6rem 0;
   background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%),
-              url('assets/allerodi1.jpg') !important;
+              url('assets/allerodi1.webp') !important;
   background-size: cover !important;
   background-position: center !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -725,7 +735,7 @@ body {
   padding-bottom: 3rem;
   position: relative;
   overflow: hidden;
-  background-image: url('./assets/background.png');
+  background-image: url('./assets/background.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -5264,7 +5274,7 @@ a.pixel-btn {
 .game-section {
   position: relative;
   padding: 80px 0;
-  background: url('/assets/Albums.png') center/cover no-repeat;
+  background: url('/assets/Albums.webp') center/cover no-repeat;
   overflow: hidden;
 }
 
@@ -7326,7 +7336,7 @@ a.pixel-btn {
 .game-section {
   position: relative;
   padding: 80px 0;
-  background: url('/assets/Albums.png') center/cover no-repeat;
+  background: url('/assets/Albums.webp') center/cover no-repeat;
   overflow: hidden;
 }
 
@@ -7645,7 +7655,7 @@ a.pixel-btn {
 
 /* --- Fondos Refinados con Overlay Gradiente (Izquierda Oscura → Derecha Transparente) --- */
 .game-section {
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%), url('assets/allerodi4.jpg') !important;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%), url('assets/allerodi4.webp') !important;
   background-size: cover !important;
   background-position: center !important;
   padding: 6rem 0 !important;
@@ -7653,7 +7663,7 @@ a.pixel-btn {
 }
 
 .music-section {
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%), url('assets/allerodi2.jpg') !important;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%), url('assets/allerodi2.webp') !important;
   background-size: cover !important;
   background-position: center !important;
   padding: 6rem 0 !important;
@@ -7661,7 +7671,7 @@ a.pixel-btn {
 }
 
 .character-section {
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%), url('assets/allerodi3.jpg') !important;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%), url('assets/allerodi3.webp') !important;
   background-size: cover !important;
   background-position: center !important;
   padding: 6rem 0 !important;
@@ -7721,7 +7731,7 @@ a.pixel-btn {
 .services-section,
 #services {
   background: linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)),
-              url('/src/assets/Albums.png') !important;
+              url('/assets/Albums.webp') !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
@@ -7862,6 +7872,14 @@ a.pixel-btn {
 /* Enfoque al bajar en Home: las secciones que no estás viendo pasan a blanco y negro. */
 .home-focus > :is(section, .hero-section) {
   transition: filter .7s ease;
+}
+
+/* Far from the screen: its pictures are not downloaded yet (see Home.tsx). */
+.app .home-focus > section:not(.is-near),
+.app .home-focus > section:not(.is-near) *,
+.app .home-focus > section:not(.is-near) *::before,
+.app .home-focus > section:not(.is-near) *::after {
+  background-image: none !important;
 }
 
 .home-focus > .is-unfocused {
