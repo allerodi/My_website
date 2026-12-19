@@ -35,8 +35,8 @@ const HeroSection = ({ onScrollDown, onMusicReady, statusBadge }: HeroSectionPro
             </div>
           </div>
         </div>
-        <DancingAvatar />
         <div className="hero-right">
+          <DancingAvatar />
           <div className="hero-glass-panel">
             <NowPlayingWidget onReady={onMusicReady} />
           </div>
