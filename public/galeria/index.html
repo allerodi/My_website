@@ -32,6 +32,16 @@
     "sameAs": ["https://www.instagram.com/allerodi", "https://www.tiktok.com/@allerodi", "https://www.pinterest.com/AlleRoDI", "https://www.youtube.com/channel/UCb1e8y_PKAYFxSId35MyJbw", "https://allerodi.itch.io"]
   },
   "image": [
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-11-escalera-al-cielo.jpg","name":"La escalera al cielo","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-12-vuelo-sobre-las-nubes.jpg","name":"Vuelo sobre las nubes","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-13-robotin.jpg","name":"Robotin","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-14-pasillo-azul.jpg","name":"El pasillo azul","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-15-de-cabeza.jpg","name":"De cabeza","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-16-pelota-dorada.jpg","name":"La pelota dorada","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-17-manzana-dorada.jpg","name":"La manzana dorada","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-18-abrazo-al-globo.jpg","name":"Abrazo al globo","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-19-frente-al-monolito.jpg","name":"Frente al monolito","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
+    {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-20-media-sonrisa.jpg","name":"Media sonrisa","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
     {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-01-chico-de-noche-en-el-pasto.jpg","name":"De noche en el pasto","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
     {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-02-cuarto-de-nubes.jpg","name":"El cuarto de nubes","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
     {"@type":"ImageObject","contentUrl":"https://allerodi.vercel.app/galeria/allerodi-03-globo-amarillo.jpg","name":"Globo amarillo","creator":{"@id":"#allerodi"},"creditText":"allerodi","copyrightNotice":"© allerodi"},
@@ -79,6 +89,10 @@ figure a{display:block}
 img{display:block;width:100%;height:auto;aspect-ratio:3/4}
 figcaption{font-family:Pixel,monospace;font-size:18px;padding:10px 12px;color:var(--cream)}
 h2{font-family:Pixel,monospace;font-weight:400;font-size:30px;max-width:1100px;margin:8px auto 14px;padding:0 16px;color:var(--yellow);text-shadow:3px 3px 0 #0c0c0c}
+.alto{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.alto img{aspect-ratio:2/3}
+.alto figcaption{font-size:16px}
+@media (min-width:720px){.alto{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .ilus{align-items:start}
 .ilus img{aspect-ratio:auto}
 footer{text-align:center;padding:0 16px 48px;font-size:14px;opacity:.85}
@@ -98,9 +112,22 @@ footer a{color:var(--cream)}
     <a href="/">Inicio</a>
   </nav>
 </header>
+<h2>Lo más nuevo</h2>
+<main class="alto">
+  <figure><a href="allerodi-11-escalera-al-cielo.jpg"><img src="allerodi-11-escalera-al-cielo.jpg" width="1000" height="1500" alt="Render 3D de allerodi: una cerca blanca en el pasto que sube como escalera hacia el cielo azul, con el personaje al pie" fetchpriority="high"></a><figcaption>La escalera al cielo</figcaption></figure>
+  <figure><a href="allerodi-12-vuelo-sobre-las-nubes.jpg"><img src="allerodi-12-vuelo-sobre-las-nubes.jpg" width="1000" height="1500" alt="Render 3D de allerodi: el personaje volando sobre un mar de nubes rosas con una esfera amarilla en la mano" fetchpriority="high"></a><figcaption>Vuelo sobre las nubes</figcaption></figure>
+  <figure><a href="allerodi-13-robotin.jpg"><img src="allerodi-13-robotin.jpg" width="1000" height="1500" alt="Render 3D de allerodi: un robot blanco con pantalla encendida y un corazón negro a un lado, en un cuarto con nubes pintadas" fetchpriority="high"></a><figcaption>Robotin</figcaption></figure>
+  <figure><a href="allerodi-14-pasillo-azul.jpg"><img src="allerodi-14-pasillo-azul.jpg" width="1000" height="1500" alt="Render 3D de allerodi: el personaje al fondo de un pasillo de paredes azules y alfombra verde" fetchpriority="high"></a><figcaption>El pasillo azul</figcaption></figure>
+  <figure><a href="allerodi-15-de-cabeza.jpg"><img src="allerodi-15-de-cabeza.jpg" width="1000" height="1500" alt="Render 3D de allerodi: el personaje de lentes rojos acostado de cabeza en un piso verde con estrellas" fetchpriority="high"></a><figcaption>De cabeza</figcaption></figure>
+  <figure><a href="allerodi-16-pelota-dorada.jpg"><img src="allerodi-16-pelota-dorada.jpg" width="1000" height="1500" alt="Render 3D de allerodi: cuarto con paredes de cielo, un tobogán de colores y el personaje caminando hacia una pelota dorada" loading="lazy"></a><figcaption>La pelota dorada</figcaption></figure>
+  <figure><a href="allerodi-17-manzana-dorada.jpg"><img src="allerodi-17-manzana-dorada.jpg" width="1000" height="1500" alt="Render 3D de allerodi: el personaje de espaldas flotando en un cielo rosa con una manzana dorada en la mano" loading="lazy"></a><figcaption>La manzana dorada</figcaption></figure>
+  <figure><a href="allerodi-18-abrazo-al-globo.jpg"><img src="allerodi-18-abrazo-al-globo.jpg" width="1000" height="1500" alt="Render 3D de allerodi: el personaje sonriendo y abrazando un globo amarillo frente a una pared azul y naranja" loading="lazy"></a><figcaption>Abrazo al globo</figcaption></figure>
+  <figure><a href="allerodi-19-frente-al-monolito.jpg"><img src="allerodi-19-frente-al-monolito.jpg" width="1000" height="1500" alt="Render 3D de allerodi: el personaje de espaldas en el pasto frente a un monolito negro enorme" loading="lazy"></a><figcaption>Frente al monolito</figcaption></figure>
+  <figure><a href="allerodi-20-media-sonrisa.jpg"><img src="allerodi-20-media-sonrisa.jpg" width="1000" height="1500" alt="Render 3D de allerodi: retrato del personaje con lentes rojos, cabello amarillo y sudadera azul bajo el cielo" loading="lazy"></a><figcaption>Media sonrisa</figcaption></figure>
+</main>
 <h2>Renders 3D</h2>
 <main>
-  <figure><a href="allerodi-01-chico-de-noche-en-el-pasto.jpg"><img src="allerodi-01-chico-de-noche-en-el-pasto.jpg" width="1242" height="1656" alt="Render 3D de allerodi: personaje de lentes rojos y sudadera azul de noche entre el pasto alto, con una luz en el cielo" fetchpriority="high"></a><figcaption>De noche en el pasto</figcaption></figure>
+  <figure><a href="allerodi-01-chico-de-noche-en-el-pasto.jpg"><img src="allerodi-01-chico-de-noche-en-el-pasto.jpg" width="1242" height="1656" alt="Render 3D de allerodi: personaje de lentes rojos y sudadera azul de noche entre el pasto alto, con una luz en el cielo" loading="lazy"></a><figcaption>De noche en el pasto</figcaption></figure>
   <figure><a href="allerodi-02-cuarto-de-nubes.jpg"><img src="allerodi-02-cuarto-de-nubes.jpg" width="1242" height="1656" alt="Render 3D de allerodi: el personaje de espaldas frente a una pared con nubes pintadas y su sombra" loading="lazy"></a><figcaption>El cuarto de nubes</figcaption></figure>
   <figure><a href="allerodi-03-globo-amarillo.jpg"><img src="allerodi-03-globo-amarillo.jpg" width="1242" height="1656" alt="Render 3D de allerodi: primer plano del personaje de lentes rojos detrás de un globo amarillo, con efecto VHS" loading="lazy"></a><figcaption>Globo amarillo</figcaption></figure>
   <figure><a href="allerodi-04-camino-de-ajedrez.jpg"><img src="allerodi-04-camino-de-ajedrez.jpg" width="720" height="960" alt="Render 3D de allerodi: el personaje sonriendo sobre un camino de ajedrez, con una esfera rosa, una dona roja y una columna" loading="lazy"></a><figcaption>El camino de ajedrez</figcaption></figure>
