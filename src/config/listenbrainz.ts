@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { releases } from '../releases'
 
 /**
  * ListenBrainz: gratis y sin API key. Lee las escuchas públicas del usuario.
@@ -15,6 +16,8 @@ export const PROFILE_URL = `https://listenbrainz.org/user/${encodeURIComponent(L
 export type MusicPeriod = 'this_week' | 'this_month' | 'this_year'
 
 export interface CoverSource {
+  /** Portada fija, para mis propios discos. */
+  own?: string
   caa?: { mbid: string; id: number }
   spotifyAlbum?: string
 }
@@ -63,12 +66,49 @@ interface RawStat {
   caa_release_mbid?: string
 }
 
-async function getJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
+async function requestJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
   const response = await fetch(`${API}${path}`, { signal })
   // 204: ListenBrainz todavía no calcula esas estadísticas.
   if (response.status === 204) return null
   if (!response.ok) throw new ListenBrainzError(response.status)
   return response.json() as Promise<T>
+}
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+function readSaved<T>(key: string): T | undefined {
+  try {
+    const saved = localStorage.getItem(key)
+    return saved ? JSON.parse(saved) as T : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * ListenBrainz a ratos no responde: se vuelve a intentar y, si sigue sin contestar,
+ * se usa lo último que sí cargó en este navegador.
+ */
+async function getJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
+  const key = `listenbrainz:${path}`
+  const saved = readSaved<T>(key)
+  const pauses = saved === undefined ? [800, 2500] : [800]
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const data = await requestJson<T>(path, signal)
+      try {
+        if (data) localStorage.setItem(key, JSON.stringify(data))
+      } catch { /* Sin espacio o sin permiso para guardar: no pasa nada. */ }
+      return data
+    } catch (error) {
+      if (signal?.aborted) throw error
+      if (attempt >= pauses.length) {
+        if (saved !== undefined) return saved
+        throw error
+      }
+      await wait(pauses[attempt])
+    }
+  }
 }
 
 function spotifyUrl(value: string | undefined, kind: 'track' | 'album') {
@@ -83,6 +123,20 @@ function caaOf(mbid: string | undefined, id: number | undefined) {
   return mbid && id ? { mbid, id } : undefined
 }
 
+const MOVE_LIKE_ME_DELI = 'https://i.scdn.co/image/ab67616d00001e025ad1f33267c30380cf641781'
+
+/** Mis discos usan la portada y el enlace que ya tengo en Creations. */
+function myRelease(artist: string, ...titles: (string | undefined)[]): { own?: string; spotify?: string } {
+  if (artist.toLowerCase() !== 'allerodi') return {}
+  for (const title of titles) {
+    const name = title?.toLowerCase()
+    if (name === 'move like me deli') return { own: MOVE_LIKE_ME_DELI }
+    const release = releases.find(item => item.title.toLowerCase() === name)
+    if (release) return { own: release.cover, spotify: release.spotify }
+  }
+  return {}
+}
+
 function toListen(raw: RawListen, nowPlaying: boolean): Listen | null {
   const meta = raw.track_metadata
   if (!meta?.track_name) return null
@@ -92,6 +146,7 @@ function toListen(raw: RawListen, nowPlaying: boolean): Listen | null {
     track: meta.track_name,
     artist,
     album: meta.release_name || undefined,
+    own: myRelease(artist, meta.release_name, meta.track_name).own,
     url: spotifyUrl(info.spotify_id ?? info.origin_url, 'track') ?? spotifySearch(meta.track_name, artist),
     spotifyAlbum: spotifyUrl(info.spotify_album_id, 'album'),
     caa: caaOf(meta.mbid_mapping?.caa_release_mbid, meta.mbid_mapping?.caa_id),
@@ -105,7 +160,7 @@ type ListensPayload = { payload?: { listens?: RawListen[] } }
 /** Lo que suena ahora (si hay) seguido de las últimas `count` escuchas. */
 export async function fetchRecent(count: number, signal?: AbortSignal): Promise<Listen[]> {
   const [playing, history] = await Promise.all([
-    getJson<ListensPayload>(`${USER_PATH}/playing-now`, signal).catch(() => null),
+    requestJson<ListensPayload>(`${USER_PATH}/playing-now`, signal).catch(() => null),
     getJson<ListensPayload>(`${USER_PATH}/listens?count=${count}`, signal),
   ])
   const now = playing?.payload?.listens?.[0]
@@ -122,8 +177,39 @@ export async function fetchTop(kind: 'recordings' | 'releases', period: MusicPer
   return items.map((stat): Ranked => {
     const name = (kind === 'recordings' ? stat.track_name : stat.release_name) ?? ''
     const artist = stat.artist_name ?? ''
-    return { name, artist, url: spotifySearch(name, artist), count: stat.listen_count ?? 0, caa: caaOf(stat.caa_release_mbid, stat.caa_id) }
+    const mine = myRelease(artist, stat.release_name, name)
+    const url = (kind === 'releases' ? mine.spotify : undefined) ?? spotifySearch(name, artist)
+    return { name, artist, own: mine.own, url, count: stat.listen_count ?? 0, caa: caaOf(stat.caa_release_mbid, stat.caa_id) }
   })
+}
+
+const isLatin = (text: string) => /[a-z]/i.test(text)
+
+/** El mismo artista escrito de otra forma: con o sin invitados, o en otro alfabeto. */
+export function sameArtist(a: string, b: string) {
+  const [one, two] = [a.toLowerCase(), b.toLowerCase()]
+  return one.includes(two) || two.includes(one) || isLatin(one) !== isLatin(two)
+}
+
+/** Junta lo que ListenBrainz cuenta por separado aunque sea la misma canción o el mismo álbum. */
+export function mergeRepeated(items: Ranked[], count: number): Ranked[] {
+  const merged: Ranked[] = []
+  for (const item of items) {
+    const index = merged.findIndex(other =>
+      other.name.toLowerCase() === item.name.toLowerCase() && sameArtist(other.artist, item.artist))
+    if (index < 0) {
+      merged.push(item)
+      continue
+    }
+    const first = merged[index]
+    merged[index] = {
+      ...first,
+      count: first.count + item.count,
+      caa: first.caa ?? item.caa,
+      spotifyAlbum: first.spotifyAlbum ?? item.spotifyAlbum,
+    }
+  }
+  return merged.sort((a, b) => b.count - a.count).slice(0, count)
 }
 
 function periodStart(period: MusicPeriod, now = new Date()) {
@@ -148,6 +234,7 @@ export function topFromListens(listens: Listen[], period: MusicPeriod, kind: 're
       artist: listen.artist,
       url: kind === 'recordings' ? listen.url : listen.spotifyAlbum ?? spotifySearch(name, listen.artist),
       count: 1,
+      own: listen.own,
       caa: listen.caa,
       spotifyAlbum: listen.spotifyAlbum,
     })
@@ -186,9 +273,13 @@ function spotifyCover(albumUrl: string) {
   return cover
 }
 
+/** Spotify sirve cada portada en 300 y en 640 píxeles. */
+const largeCover = (src: string) => src.replace('ab67616d00001e02', 'ab67616d0000b273')
+
 /** Portada: la de Spotify si la escucha viene de ahí, si no la de Cover Art Archive. */
 export function useCover(item: CoverSource | undefined, large = false): { src?: string; pending: boolean } {
-  const spotify = item?.spotifyAlbum
+  const own = item?.own
+  const spotify = own ? undefined : item?.spotifyAlbum
   const [found, setFound] = useState<{ album: string; src?: string }>()
 
   useEffect(() => {
@@ -199,8 +290,9 @@ export function useCover(item: CoverSource | undefined, large = false): { src?: 
   }, [spotify])
 
   const caa = item?.caa ? `https://coverartarchive.org/release/${item.caa.mbid}/${item.caa.id}-${large ? 500 : 250}.jpg` : undefined
+  if (own) return { src: large ? largeCover(own) : own, pending: false }
   if (!spotify) return { src: caa, pending: false }
   if (found?.album !== spotify) return { pending: true }
-  const src = found.src && large ? found.src.replace('ab67616d00001e02', 'ab67616d0000b273') : found.src
+  const src = found.src && large ? largeCover(found.src) : found.src
   return { src: src ?? caa, pending: false }
 }

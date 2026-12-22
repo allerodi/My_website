@@ -2,8 +2,8 @@
   position: relative;
   isolation: isolate;
   background: #0b0d2e;
-  min-height: 100vh;
-  padding: 100px 20px 80px;
+  /* Only as tall as its content, so there is no gap above the footer */
+  padding: 128px 20px 44px;
 }
 
 .social-page > .social-container {
@@ -11,9 +11,8 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  min-height: 80vh;
+  padding-block: 0;
   text-align: center;
 }
 
@@ -36,7 +35,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   width: min(100%, 1040px);
-  margin-bottom: 1.75rem;
 }
 
 .social-card {
@@ -146,6 +144,12 @@
   height: 38px;
 }
 
+@media (max-width: 991px) {
+  .social-page {
+    padding-top: 96px;
+  }
+}
+
 @media (max-width: 860px) {
   .social-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,11 +165,10 @@
    and the collaborations card comes after it */
 @media (max-width: 540px) {
   .social-page {
-    padding: 92px 12px calc(110px + env(safe-area-inset-bottom, 0px));
+    padding: 80px 12px 36px;
   }
 
   .social-page > .social-container {
-    min-height: 0;
     padding-inline: 0;
     text-align: left;
   }

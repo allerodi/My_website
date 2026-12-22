@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { FiArrowUpRight, FiClock, FiDisc, FiHeadphones, FiMusic, FiRefreshCw } from 'react-icons/fi';
-import MissingTracksCover from '../../assets/missing-tracks.jpg';
+import { FiArrowUpRight } from 'react-icons/fi';
 import StarrySky from '../../components/StarrySky/StarrySky';
 import {
   fetchRecent,
   fetchTop,
-  LISTENBRAINZ_USER,
+  mergeRepeated,
   PROFILE_URL,
+  sameArtist,
   topFromListens,
   useCover,
   withSpotify,
@@ -15,16 +15,21 @@ import {
   type MusicPeriod,
   type Ranked,
 } from '../../config/listenbrainz';
+import { songs } from '../../releases';
 import './MusicPage.css';
 
 type Status = 'loading' | 'error' | 'ready';
 type Feed<T> = { status: Status; items: T[] };
 type Tops = { tracks: Ranked[] | null; albums: Ranked[] | null };
 
-const MISSING_TRACKS_URL = 'https://open.spotify.com/album/4an8iSUuVqzQM0mb698zRm';
 const RECENT_COUNT = 100;
-const HISTORY_MAX = 30;
-const TOP_COUNT = 8;
+/** Asked for: some repeat under another spelling and are joined afterwards. */
+const TOP_ASKED = 20;
+/** Nine albums with the first one 2×2 fill the mosaic exactly. */
+const ALBUMS_SHOWN = 9;
+const ALBUMS_FLAT = 6;
+/** The two lists sit side by side, so both have the same number of rows. */
+const ROWS_SHOWN = 8;
 
 const dateFormat = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' });
 const timeFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeStyle: 'short' });
@@ -58,8 +63,8 @@ function useTops(period: MusicPeriod, refresh: number): { status: Status; tops: 
     const controller = new AbortController();
     const requestKey = `${period}:${refresh}`;
     Promise.all([
-      fetchTop('recordings', period, TOP_COUNT, controller.signal),
-      fetchTop('releases', period, TOP_COUNT, controller.signal),
+      fetchTop('recordings', period, TOP_ASKED, controller.signal),
+      fetchTop('releases', period, TOP_ASKED, controller.signal),
     ]).then(
       ([tracks, albums]) => { if (!controller.signal.aborted) setResult({ key: requestKey, status: 'ready', tops: { tracks, albums } }); },
       () => { if (!controller.signal.aborted) setResult({ key: requestKey, status: 'error', tops: { tracks: null, albums: null } }); },
@@ -72,177 +77,212 @@ function useTops(period: MusicPeriod, refresh: number): { status: Status; tops: 
 
 /** Usa las estadísticas de ListenBrainz y, si aún no existen, las calcula con las escuchas recientes. */
 function rankedFeed(stats: Ranked[] | null, statsStatus: Status, recent: Feed<Listen>, period: MusicPeriod,
-  kind: 'recordings' | 'releases'): Feed<Ranked> {
+  kind: 'recordings' | 'releases', count: number): Feed<Ranked> {
   if (statsStatus === 'loading') return { status: 'loading', items: [] };
-  if (stats) return { status: 'ready', items: recent.status === 'ready' ? withSpotify(stats, recent.items, kind) : stats };
+  if (stats) {
+    const items = recent.status === 'ready' ? withSpotify(stats, recent.items, kind) : stats;
+    return { status: 'ready', items: mergeRepeated(items, count) };
+  }
   if (recent.status !== 'ready') return { status: recent.status, items: [] };
-  return { status: 'ready', items: topFromListens(recent.items, period, kind, TOP_COUNT) };
+  return { status: 'ready', items: mergeRepeated(topFromListens(recent.items, period, kind, TOP_ASKED), count) };
 }
 
-function Cover({ item, src: fixedSrc, eager = false }: { item?: CoverSource; src?: string; eager?: boolean }) {
-  const cover = useCover(item);
-  const src = fixedSrc ?? cover.src;
+type Played = { listen: Listen; times: number };
+
+/** The same song played several times in a row takes one row. */
+function groupRepeats(listens: Listen[]): Played[] {
+  const groups: Played[] = [];
+  for (const listen of listens) {
+    const last = groups[groups.length - 1];
+    if (last && last.listen.track.toLowerCase() === listen.track.toLowerCase() && sameArtist(last.listen.artist, listen.artist)) last.times += 1;
+    else groups.push({ listen, times: 1 });
+  }
+  return groups;
+}
+
+const plays = (count: number) => `${numberFormat.format(count)} ${count === 1 ? 'escucha' : 'escuchas'}`;
+
+/** The cover, or `undefined` once we know there is none. */
+function useArt(item: CoverSource, large = false) {
+  const { src, pending } = useCover(item, large);
+  const [failed, setFailed] = useState<string>();
+  const usable = src && src !== failed ? src : undefined;
+  return { src: usable, missing: !pending && !usable, onError: () => setFailed(src) };
+}
+
+function Thumb({ item, name }: { item: CoverSource; name: string }) {
+  const art = useArt(item);
   return (
-    <span className="listening-cover" aria-hidden="true">
-      <FiDisc />
-      {src && <img key={src} src={src} alt="" loading={eager ? 'eager' : 'lazy'} onError={event => { event.currentTarget.hidden = true; }} />}
+    <span className="rotation-thumb" aria-hidden="true">
+      {art.src ? <img src={art.src} alt="" loading="lazy" onError={art.onError} /> : art.missing && name.slice(0, 1)}
     </span>
   );
 }
 
-function TrackDate({ listen }: { listen: Listen }) {
-  if (listen.nowPlaying) return <span className="listening-live">En escucha</span>;
+function When({ listen }: { listen: Listen }) {
+  if (listen.nowPlaying) return <span className="rotation-live">Ahora</span>;
   const date = new Date((listen.listenedAt ?? NaN) * 1000);
   if (!Number.isFinite(date.getTime())) return null;
   return <time dateTime={date.toISOString()} title={timeFormat.format(date)}>{dateFormat.format(date)}</time>;
 }
 
-function FeedMessage({ status, empty }: { status: Status; empty: string }) {
+function Latest({ listen }: { listen: Listen }) {
   return (
-    <p className="listening-message" role="status">
-      {status === 'loading' ? 'Cargando mis escuchas…' : status === 'error' ? 'No se pudieron cargar las escuchas.' : empty}
-    </p>
+    <a className="rotation-latest" href={listen.url} target="_blank" rel="noreferrer">
+      <Thumb item={listen} name={listen.track} />
+      <span className="rotation-text">
+        <small className={listen.nowPlaying ? 'rotation-live' : undefined}>
+          {listen.nowPlaying ? 'Escuchando ahora' : 'Última escucha'}
+        </small>
+        <strong>{listen.track}</strong>
+        <small>{listen.artist}</small>
+      </span>
+    </a>
   );
 }
 
-function Plays({ count }: { count: number }) {
-  if (!count) return null;
-  return <small>{numberFormat.format(count)} {count === 1 ? 'escucha' : 'escuchas'}</small>;
+function AlbumTile({ album, index, detail = plays(album.count) }: { album: Ranked; index: number; detail?: string }) {
+  const art = useArt(album, true);
+  return (
+    <li>
+      <a className={art.missing ? `is-lettered tone-${index % 4}` : undefined} href={album.url} target="_blank" rel="noreferrer">
+        {art.src && <img src={art.src} alt="" loading={index ? 'lazy' : 'eager'} onError={art.onError} />}
+        <span className="rotation-album__label">
+          <strong>{album.name}</strong>
+          <small>{detail}</small>
+        </span>
+      </a>
+    </li>
+  );
 }
 
-function Feature({ latest }: { latest?: Listen }) {
-  const cover = useCover(latest, true);
-  const background = latest ? cover.src : MissingTracksCover;
-
+/** ListenBrainz is down: my own releases take the place of what I listen to. */
+function MyMusic({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="listening-feature">
-      {background && <img key={background} className="listening-feature-background" src={background} alt="" onError={event => { event.currentTarget.hidden = true; }} />}
-      {latest ? (
-        <a className="listening-feature-track" href={latest.url} target="_blank" rel="noreferrer">
-          <Cover item={latest} eager />
-          <span className={latest.nowPlaying ? 'listening-live' : 'listening-feature-label'}>
-            {latest.nowPlaying ? 'Escuchando ahora' : 'Última escucha'}
-          </span>
-          <span className="listening-item-text">
-            <strong>{latest.track}</strong>
-            <small>{latest.artist}</small>
-            {latest.album && <small>{latest.album}</small>}
-            {!latest.nowPlaying && <TrackDate listen={latest} />}
-          </span>
-          <FiArrowUpRight className="listening-feature-arrow" aria-hidden="true" />
-        </a>
-      ) : (
-        <a className="listening-feature-track" href={MISSING_TRACKS_URL} target="_blank" rel="noreferrer">
-          <Cover src={MissingTracksCover} eager />
-          <span className="listening-feature-label">Nuevo EP</span>
-          <span className="listening-item-text">
-            <strong>Missing Tracks</strong>
-            <small>allerodi</small>
-            <small>Escúchalo en Spotify</small>
-          </span>
-          <FiArrowUpRight className="listening-feature-arrow" aria-hidden="true" />
-        </a>
-      )}
-    </div>
+    <section aria-labelledby="rotation-mine">
+      <div className="rotation-section-head">
+        <h2 id="rotation-mine">Mientras, escucha lo mío</h2>
+        <button type="button" onClick={onRetry}>Volver a cargar mis escuchas</button>
+      </div>
+      <p className="rotation-message" role="status">No se pudo cargar lo que he escuchado: ListenBrainz no está respondiendo.</p>
+      <ol className="rotation-albums is-mosaic">
+        {songs.map(({ release }, index) => (
+          <AlbumTile key={release.id} index={index} detail={`${release.type}, ${release.year}`} album={{
+            name: release.shortTitle ?? release.title,
+            artist: 'AlleRoDi',
+            url: release.spotify ?? release.apple,
+            count: 0,
+            own: release.cover,
+          }} />
+        ))}
+      </ol>
+    </section>
   );
+}
+
+function Placeholders({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, index) => <li key={index} className="rotation-placeholder" aria-hidden="true"><span /></li>);
 }
 
 export default function MusicPage() {
   const [period, setPeriod] = useState<MusicPeriod>('this_month');
   const [refresh, setRefresh] = useState(0);
-  const [showAll, setShowAll] = useState(false);
   const recent = useRecent(refresh);
   const stats = useTops(period, refresh);
-  const tracks = rankedFeed(stats.tops.tracks, stats.status, recent, period, 'recordings');
-  const albums = rankedFeed(stats.tops.albums, stats.status, recent, period, 'releases');
-  const history = recent.items.slice(0, HISTORY_MAX);
+  const tracks = rankedFeed(stats.tops.tracks, stats.status, recent, period, 'recordings', ROWS_SHOWN);
+  const albums = rankedFeed(stats.tops.albums, stats.status, recent, period, 'releases', ALBUMS_SHOWN);
+  const mosaic = albums.status !== 'ready' || albums.items.length === ALBUMS_SHOWN;
+  const shownAlbums = mosaic ? albums.items : albums.items.slice(0, ALBUMS_FLAT);
+  // The first one is already next to the title.
+  const history = groupRepeats(recent.items).slice(1, ROWS_SHOWN + 1);
+  const failed = recent.status === 'error' && albums.status === 'error';
 
   return (
-    <main className="listening-page">
+    <main className="rotation-page">
       <StarrySky look="halftone" className="page-sky" />
-      <div className="listening-shell">
-        <header className="listening-hero">
-          <div className="listening-intro">
-            <span className="listening-source"><FiHeadphones aria-hidden="true" /> {LISTENBRAINZ_USER} en ListenBrainz</span>
+      <div className="rotation-shell">
+        <header className="rotation-head">
+          <div>
             <h1>En rotación</h1>
-            <p>Mi historial de escucha y la música a la que siempre vuelvo.</p>
-            <a className="listening-external" href={PROFILE_URL} target="_blank" rel="noreferrer">
-              Ver en ListenBrainz <FiArrowUpRight aria-hidden="true" />
-            </a>
+            <p>La música a la que siempre vuelvo.</p>
           </div>
-          {recent.status === 'loading'
-            ? <div className="listening-feature"><FeedMessage status="loading" empty="" /></div>
-            : <Feature latest={recent.items[0]} />}
+          {recent.items[0] && <Latest listen={recent.items[0]} />}
         </header>
 
-        <div className="listening-columns">
-          <section className="listening-history" aria-labelledby="listening-history">
-            <div className="listening-section-head">
-              <h2 id="listening-history"><FiClock aria-hidden="true" /> Historial reciente</h2>
-              <button className="listening-refresh" type="button" onClick={() => setRefresh(value => value + 1)}
-                disabled={recent.status === 'loading' || stats.status === 'loading'}>
-                <FiRefreshCw aria-hidden="true" /> Actualizar
-              </button>
-            </div>
-            {history.length ? (
-              <ol className="listening-rows">
-                {history.slice(0, showAll ? undefined : 8).map((listen, index) => (
-                  <li key={`${listen.listenedAt ?? 'live'}-${listen.track}-${index}`}>
-                    <a className="listening-row" href={listen.url} target="_blank" rel="noreferrer">
-                      <Cover item={listen} />
-                      <span className="listening-item-text"><strong>{listen.track}</strong><small>{listen.artist}</small></span>
-                      <TrackDate listen={listen} />
-                      <FiArrowUpRight className="listening-row-arrow" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            ) : <FeedMessage status={recent.status} empty="Todavía no hay escuchas registradas." />}
-            {history.length > 8 && (
-              <button className="listening-more" type="button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>
-                {showAll ? 'Mostrar menos' : `Ver las ${history.length} escuchas`}
-              </button>
-            )}
-          </section>
+        {failed ? (
+          <MyMusic onRetry={() => setRefresh(value => value + 1)} />
+        ) : (
+          <>
+            <section aria-labelledby="rotation-top">
+              <div className="rotation-section-head">
+                <h2 id="rotation-top">Lo más escuchado</h2>
+                <div className="rotation-periods" role="group" aria-label="Período de álbumes y canciones">
+                  {periods.map(({ value, label }) => (
+                    <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>{label}</button>
+                  ))}
+                </div>
+              </div>
+              {albums.status === 'ready' && !shownAlbums.length
+                ? <p className="rotation-message" role="status">Todavía no hay álbumes en este período.</p>
+                : (
+                  <ol className={`rotation-albums ${mosaic ? 'is-mosaic' : shownAlbums.length === 5 ? 'is-five' : ''}`} aria-busy={albums.status === 'loading'}>
+                    {shownAlbums.length
+                      ? shownAlbums.map((album, index) => <AlbumTile key={`${album.artist}-${album.name}`} album={album} index={index} />)
+                      : <Placeholders count={ALBUMS_SHOWN} />}
+                  </ol>
+                )}
+            </section>
 
-          <section className="listening-rankings" aria-labelledby="listening-rankings">
-            <div className="listening-section-head">
-              <h2 id="listening-rankings"><FiMusic aria-hidden="true" /> Lo más escuchado</h2>
+            <div className="rotation-columns">
+              <section aria-labelledby="rotation-songs">
+                <h2 id="rotation-songs">Canciones</h2>
+                {tracks.status === 'ready' && !tracks.items.length
+                  ? <p className="rotation-message" role="status">Todavía no hay canciones en este período.</p>
+                  : (
+                    <ol className="rotation-rows is-ranked" aria-busy={tracks.status === 'loading'}>
+                      {tracks.items.length ? tracks.items.map((track, index) => (
+                        <li key={`${track.artist}-${track.name}`}>
+                          <a href={track.url} target="_blank" rel="noreferrer">
+                            <b aria-hidden="true">{index + 1}</b>
+                            <Thumb item={track} name={track.name} />
+                            <span className="rotation-text"><strong>{track.name}</strong><small>{track.artist}</small></span>
+                            <small>{plays(track.count)}</small>
+                          </a>
+                        </li>
+                      )) : <Placeholders count={ROWS_SHOWN} />}
+                    </ol>
+                  )}
+              </section>
+
+              <section aria-labelledby="rotation-recent">
+                <div className="rotation-section-head">
+                  <h2 id="rotation-recent">Escuchas recientes</h2>
+                  <a className="rotation-more" href={PROFILE_URL} target="_blank" rel="noreferrer">
+                    Ver todo <FiArrowUpRight aria-hidden="true" />
+                  </a>
+                </div>
+                {recent.status === 'ready' && !history.length
+                  ? <p className="rotation-message" role="status">Todavía no hay escuchas.</p>
+                  : (
+                    <ol className="rotation-rows" aria-busy={recent.status === 'loading'}>
+                      {history.length ? history.map(({ listen, times }, index) => (
+                        <li key={`${listen.listenedAt ?? 'live'}-${index}`}>
+                          <a href={listen.url} target="_blank" rel="noreferrer">
+                            <Thumb item={listen} name={listen.track} />
+                            <span className="rotation-text">
+                              <strong>{listen.track}</strong>
+                              <small>{listen.artist}{times > 1 && `, ${times} veces seguidas`}</small>
+                            </span>
+                            <When listen={listen} />
+                          </a>
+                        </li>
+                      )) : <Placeholders count={ROWS_SHOWN} />}
+                    </ol>
+                  )}
+              </section>
             </div>
-            <div className="listening-periods" role="group" aria-label="Período de canciones y álbumes">
-              {periods.map(({ value, label }) => (
-                <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>{label}</button>
-              ))}
-            </div>
-            <h3>Canciones</h3>
-            {tracks.items.length ? (
-              <ol className="listening-ranked">
-                {tracks.items.map((track, index) => (
-                  <li key={`${track.artist}-${track.name}-${index}`}>
-                    <a href={track.url} target="_blank" rel="noreferrer">
-                      <span className="listening-rank" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                      <span className="listening-item-text"><strong>{track.name}</strong><small>{track.artist}</small></span>
-                      <Plays count={track.count} />
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            ) : <FeedMessage status={tracks.status} empty="No hay canciones en este período." />}
-            <h3>Álbumes</h3>
-            {albums.items.length ? (
-              <ol className="listening-albums">
-                {albums.items.map((album, index) => (
-                  <li key={`${album.artist}-${album.name}-${index}`}>
-                    <a href={album.url} target="_blank" rel="noreferrer">
-                      <Cover item={album} />
-                      <span className="listening-item-text"><strong>{album.name}</strong><small>{album.artist}</small><Plays count={album.count} /></span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            ) : <FeedMessage status={albums.status} empty="No hay álbumes en este período." />}
-          </section>
-        </div>
+          </>
+        )}
       </div>
     </main>
   );

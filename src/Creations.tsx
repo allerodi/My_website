@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PortfolioPage from './PortfolioPage';
 import DancingAvatar, { prefersStill } from './components/DancingAvatar';
-import { releases, type Release } from './releases';
+import { releases, songs, versionsOf, type Release } from './releases';
 import './Creations.css';
 
 /**
@@ -40,6 +40,8 @@ interface Project {
   poster?: boolean;
   /** Pixel drawing next to the title, which then uses the pixel font. */
   titleIcon?: string;
+  /** The same song released more than once: ids of each release, to switch between them. */
+  versions?: { id: string; label: string }[];
   description?: string;
   facts: string[];
   actions: Action[];
@@ -112,6 +114,7 @@ const releaseProject = (release: Release): Project => ({
   tile: { src: release.cover, alt: '' },
   shot: { src: release.coverLarge },
   description: release.note,
+  versions: versionsOf(release).map(item => ({ id: item.id, label: `${item.version?.label} · ${item.year}` })),
   facts: [],
   actions: [
     ...(release.spotify ? [{ label: 'Spotify', href: release.spotify, icon: 'fab fa-spotify', primary: true }] : []),
@@ -135,7 +138,7 @@ function MechArt() {
   return <span className="project-mech"><img src="/assets/mech.png" alt="" /></span>;
 }
 
-function ProjectSheet({ project, onClose }: { project: Project | undefined; onClose: () => void }) {
+function ProjectSheet({ project, onClose, onOpen }: { project: Project | undefined; onClose: () => void; onOpen: (id: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [playing, setPlaying] = useState(false);
   const [dance, setDance] = useState(0);
@@ -208,6 +211,15 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
                 </>
               ) : project.title}
             </h2>
+            {project.versions && project.versions.length > 1 && (
+              <div className="project-sheet__versions" role="group" aria-label="Versión">
+                {project.versions.map(item => (
+                  <button key={item.id} type="button" aria-pressed={item.id === project.id} onClick={() => onOpen(item.id)}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
             {project.description && <p className="project-sheet__text">{project.description}</p>}
             {project.facts.length > 0 && (
               <ul className="project-sheet__facts" aria-label="Datos">
@@ -272,10 +284,9 @@ export default function Creations() {
   return (
     <PortfolioPage>
       <header className="projects-head">
-        <div>
-          <p className="project-eyebrow">Proyectos</p>
+        <div className="projects-head__title">
           <h1>Lo que he creado</h1>
-          <p className="projects-count">{projects.length} proyectos y {releases.length} discos. Elige uno para verlo.</p>
+          <p className="projects-count">{projects.length} proyectos y {songs.length} discos</p>
         </div>
         <div className="projects-filters" role="group" aria-label="Filtrar proyectos">
           {filters.map(item => (
@@ -322,12 +333,14 @@ export default function Creations() {
         <section className="discography" aria-labelledby="discography-title">
           <h2 id="discography-title">Discografía</h2>
           <ul>
-            {releases.map((release, index) => (
+            {songs.map(({ release, versions }, index) => (
               <li key={release.id}>
                 <button type="button" aria-haspopup="dialog" onClick={() => setOpenId(release.id)}>
                   <img src={index ? release.cover : release.coverLarge} alt="" width={300} height={300} loading="lazy" decoding="async" />
-                  <b>{release.title}</b>
-                  <small>{index ? `${release.year} · ${release.type}` : `Lo más nuevo · ${release.type}`}</small>
+                  <span className="project-tile__label">
+                    <small>{!index ? `Lo más nuevo · ${release.type}` : versions.length ? `${versions.length} versiones` : release.year}</small>
+                    <b>{release.shortTitle ?? release.title}</b>
+                  </span>
                 </button>
               </li>
             ))}
@@ -335,7 +348,7 @@ export default function Creations() {
         </section>
       )}
 
-      <ProjectSheet project={open} onClose={() => setOpenId(undefined)} />
+      <ProjectSheet project={open} onClose={() => setOpenId(undefined)} onOpen={setOpenId} />
     </PortfolioPage>
   );
 }
