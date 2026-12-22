@@ -663,6 +663,7 @@
   /* ---------- Mi música (álbumes) ---------- */
   .app .music-section .music-buttons {
     display: flex !important;
+    justify-content: flex-start !important;
     flex-wrap: wrap;
     gap: 10px !important;
     margin: 0 !important;

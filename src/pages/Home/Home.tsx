@@ -4,6 +4,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import StarrySky from '../../components/StarrySky/StarrySky';
 import CollabCard from '../../components/Collab/CollabCard';
 import './HomeMobile.css';
+import './HomeDesktop.css';
+import VideosSection from './sections/VideosSection';
 import {
   HeroSection,
   UpdatesSection,
@@ -95,6 +97,7 @@ const Home = ({ statusBadge, onMusicReady }: HomeProps) => {
       />
 
       <UpdatesSection />
+      <VideosSection />
       <New3DModelSection />
       <About />
       <GallerySection />

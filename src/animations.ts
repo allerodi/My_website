@@ -96,7 +96,7 @@ export const initAnimations = () => {
   // Animación de texto typing para el título (más rápida)
   gsap.to('.floating-name h1', {
     duration: 1.5,
-    text: "AlleRoDI",
+    text: "AlleRoDi",
     ease: "none",
     delay: 0.5
   });

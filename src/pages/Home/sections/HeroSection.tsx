@@ -26,11 +26,11 @@ const HeroSection = ({ onScrollDown, onMusicReady, statusBadge }: HeroSectionPro
               </Link>
               <Link to="/creations" className="pixel-btn">
                 <i className="fas fa-folder-open"></i>
-                <span>Projects</span>
+                <span>Proyectos</span>
               </Link>
               <Link to="/social" className="pixel-btn">
                 <i className="fas fa-share-alt"></i>
-                <span>Social</span>
+                <span>Redes</span>
               </Link>
             </div>
           </div>

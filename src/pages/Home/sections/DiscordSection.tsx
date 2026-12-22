@@ -12,7 +12,7 @@ export default function DiscordSection() {
       <div className="discord-section__frame">
         <div className="discord-section__art" aria-hidden="true" />
         <div className="discord-section__content">
-          <h2 id="discord-heading" className="section-title">AlleRoDI en Discord</h2>
+          <h2 id="discord-heading" className="section-title">AlleRoDi en Discord</h2>
           <p>
             Ven a platicar sobre música, videojuegos y desarrollo web. Comparte lo que
             estás creando y conoce a gente con los mismos intereses.
@@ -24,7 +24,7 @@ export default function DiscordSection() {
             rel="noopener noreferrer"
           >
             <FaDiscord aria-hidden="true" />
-            Únete al servidor
+            Entrar al servidor
           </a>
         </div>
       </div>

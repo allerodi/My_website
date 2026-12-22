@@ -22,9 +22,9 @@ const ServicesSection = () => (
           ></iframe>
         </div>
         <div className="artist-spotify-right">
-          <h3 className="artist-title">AlleRoDI</h3>
+          <h3 className="artist-title">AlleRoDi</h3>
           <p className="artist-bio">
-            Soy AlleRoDI, artista y creador digital apasionado por la música electrónica y la
+            Soy AlleRoDi, artista y creador digital apasionado por la música electrónica y la
             innovación. Mi sonido fusiona creatividad, tecnología y emociones, buscando siempre
             romper límites y conectar con quienes escuchan. ¡Dale play y acompáñame en este viaje
             musical!

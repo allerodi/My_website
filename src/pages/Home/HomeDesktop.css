@@ -1,0 +1,528 @@
+/*
+ * Inicio en computadora y tableta: las mismas reglas para todas las secciones.
+ *
+ * Cada una conserva su fondo ilustrado; lo que comparten es el ancho, el velo
+ * oscuro, el título pixel, el texto, los botones en cápsula y las imágenes sin
+ * marco. En teléfono manda HomeMobile.css.
+ */
+@media (min-width: 769px) {
+  .app .home-focus {
+    --step: 8px;
+    --pixel-corners: polygon(
+      0 calc(2 * var(--step)), var(--step) calc(2 * var(--step)), var(--step) var(--step), calc(2 * var(--step)) var(--step), calc(2 * var(--step)) 0,
+      calc(100% - 2 * var(--step)) 0, calc(100% - 2 * var(--step)) var(--step), calc(100% - var(--step)) var(--step), calc(100% - var(--step)) calc(2 * var(--step)), 100% calc(2 * var(--step)),
+      100% calc(100% - 2 * var(--step)), calc(100% - var(--step)) calc(100% - 2 * var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - 2 * var(--step)) calc(100% - var(--step)), calc(100% - 2 * var(--step)) 100%,
+      calc(2 * var(--step)) 100%, calc(2 * var(--step)) calc(100% - var(--step)), var(--step) calc(100% - var(--step)), var(--step) calc(100% - 2 * var(--step)), 0 calc(100% - 2 * var(--step))
+    );
+  }
+
+  /* ---------- Fondo: ilustración propia, mismo velo y mismas orillas ---------- */
+  .app .home-focus > section {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 92px clamp(16px, 4vw, 60px) !important;
+    border: 0 !important;
+    background-color: #000 !important;
+    background-position: center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+    /* The veil reaches 6px past the picture, so no thin line shows between sections. */
+    overflow: visible !important;
+    text-align: left;
+  }
+
+  .app .home-focus > section#services {
+    padding: 92px clamp(16px, 4vw, 60px) !important;
+    background: #000 url('/assets/Albums.webp') center / 118% auto no-repeat !important;
+  }
+
+  .app .home-focus > .inspiration-section { background-image: url('../../assets/missing-tracks.jpg') !important; }
+  .app .home-focus > .videos-section { background-image: url('../../assets/background.webp') !important; }
+  .app .home-focus > .gallery-section { background-image: url('../../assets/allerodi1.webp') !important; }
+  .app .home-focus > .music-section { background-image: url('../../assets/allerodi2.webp') !important; }
+  .app .home-focus > .discord-section { background-image: url('../../assets/discord-background.jpg') !important; }
+  .app .home-focus > .character-section { background-image: url('../../assets/allerodi3.webp') !important; }
+  .app .home-focus > .game-section { background-image: url('../../assets/allerodi4.webp') !important; }
+
+  .app .home-focus > section::before {
+    content: '' !important;
+    display: block !important;
+    position: absolute;
+    inset: -6px 0;
+    z-index: -1;
+    width: auto;
+    height: auto;
+    background:
+      linear-gradient(to bottom, #000 12px, transparent 22%, transparent 78%, #000 calc(100% - 12px)),
+      linear-gradient(90deg, #000000eb 0%, #000000c4 52%, #0000008f 100%) !important;
+    filter: none;
+    opacity: 1;
+    animation: none;
+    pointer-events: none;
+  }
+
+  .app .home-focus > section::after {
+    display: none;
+  }
+
+  /* ---------- Dos columnas iguales, alternando la imagen ---------- */
+  .app .home-focus > section :is(
+    .update-content, .music-container, .character-container,
+    .game-container, .discord-section__frame, .artist-spotify-card, .model-section-split, .collab-card
+  ) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: clamp(32px, 5vw, 80px) !important;
+    width: 100% !important;
+    max-width: 1240px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .app .home-focus > section :is(.inspiration-container, .container) {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app .home-focus > section :is(.music-image, .character-image, .artist-spotify-left) {
+    order: 2;
+  }
+
+  .app .home-focus > section .game-image {
+    order: 0;
+  }
+
+  .app .home-focus > section :is(
+    .update-text, .gallery-content, .music-content, .character-content, .game-content,
+    .discord-section__content, .artist-spotify-right, .model-text-content
+  ) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-align: left !important;
+  }
+
+  /* ---------- Títulos y texto ---------- */
+  .app .home-focus > section :is(h2, h3) {
+    display: block;
+    margin: 0 0 18px !important;
+    padding: 0;
+    border: 0;
+    color: #fff !important;
+    font: 400 clamp(22px, 2.35vw, 32px)/1.4 'Press Start 2P', monospace !important;
+    letter-spacing: 0 !important;
+    text-align: left !important;
+    text-wrap: balance;
+    text-shadow: none !important;
+    text-transform: none;
+  }
+
+  .app .home-focus > section :is(h2, h3)::before,
+  .app .home-focus > section :is(h2, h3)::after {
+    display: none !important;
+  }
+
+  .app .home-focus > section p {
+    max-width: 52ch;
+    margin: 0 0 24px !important;
+    color: #d8d8d8 !important;
+    font: 400 19px/1.5 'Pixelify Sans', system-ui, sans-serif !important;
+    text-align: left !important;
+    text-shadow: none;
+  }
+
+  /* ---------- Botones: los de la portada, en todas partes ---------- */
+  .app .home-focus :is(
+    .update-link, .home-game-link, .spotify-link, .gallery-more-btn, .yt-channel,
+    .music-buttons .pixel-btn, .discord-section__join, .game-buttons .pixel-btn
+  ) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: auto;
+    min-width: 0;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 20px;
+    border: 3px solid #fff;
+    border-radius: 0;
+    background: #000000b3;
+    color: #fff;
+    box-shadow: none;
+    font: 400 12px/1.4 'Press Start 2P', monospace;
+    letter-spacing: 0;
+    text-decoration: none;
+    text-shadow: none;
+    text-transform: none;
+    animation: none;
+    transition: background-color .15s, color .15s;
+  }
+
+  .app .home-focus :is(
+    .update-link, .home-game-link, .spotify-link, .gallery-more-btn, .yt-channel,
+    .music-buttons .pixel-btn, .discord-section__join, .game-buttons .pixel-btn
+  ) :is(i, svg, span) {
+    margin: 0;
+    color: inherit;
+    letter-spacing: 0;
+    text-shadow: none;
+    text-transform: none;
+    animation: none;
+  }
+
+  .app .home-focus :is(
+    .update-link, .home-game-link, .spotify-link, .gallery-more-btn, .yt-channel,
+    .music-buttons .pixel-btn, .discord-section__join, .game-buttons .pixel-btn
+  ) :is(i, svg) {
+    flex: none;
+    font-size: 18px;
+  }
+
+  .app .home-focus :is(
+    .update-link, .home-game-link, .spotify-link, .gallery-more-btn, .yt-channel,
+    .music-buttons .pixel-btn, .discord-section__join, .game-buttons .pixel-btn
+  ) span {
+    font: inherit;
+  }
+
+  .app .home-focus :is(
+    .update-link, .home-game-link, .spotify-link, .gallery-more-btn, .yt-channel,
+    .music-buttons .pixel-btn, .discord-section__join, .game-buttons .pixel-btn
+  ):hover {
+    border-color: #fff;
+    background: #fff;
+    color: #000;
+    box-shadow: none;
+    transform: none;
+    animation: none;
+  }
+
+  .app .home-focus :is(a, button):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .app .home-focus :is(.music-buttons, .game-buttons) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0;
+  }
+
+  .app .home-focus .game-buttons {
+    justify-content: center;
+    margin-top: 26px;
+  }
+
+  /* ---------- Imágenes: sin marco ni sombra, esquinas de pixel ---------- */
+  .app .home-focus > section :is(
+    .update-image, .yt-main, .music-image, .character-image, .game-image,
+    .discord-section__art, .artist-spotify-left
+  ) {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    clip-path: var(--pixel-corners) !important;
+  }
+
+  .app .home-focus > section :is(.update-image, .character-image) {
+    max-width: 440px !important;
+  }
+
+  .app .home-focus > section .character-image {
+    justify-self: end;
+  }
+
+  .app .home-focus > section :is(.update-image, .character-image, .music-image) img {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .app .home-focus > section :is(.update-image, .character-image) img {
+    aspect-ratio: 1 !important;
+    object-fit: cover !important;
+  }
+
+  .app .home-focus > section .music-image {
+    border-radius: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+    clip-path: none !important;
+  }
+
+  .app .home-focus > section .music-image::after {
+    display: none !important;
+  }
+
+  .app .home-focus > section .game-image {
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .app .home-focus > section .game-image video {
+    display: block;
+    max-width: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .app .home-focus > section .home-game-cover {
+    display: none;
+  }
+
+  .app .home-focus > section .discord-section__art {
+    aspect-ratio: 4 / 3 !important;
+    max-height: 380px !important;
+    background: url('../../assets/discord-allerodi.webp') center / cover no-repeat !important;
+  }
+
+  .app .home-focus > section .artist-spotify-left iframe {
+    display: block;
+    height: 352px;
+    border-radius: 0 !important;
+  }
+
+  /* ---------- Detalles de cada sección ---------- */
+  .app .home-focus .update-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 0 0 24px;
+  }
+
+  .app .home-focus .update-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #d8d8d8;
+    font: 400 17px/1.3 'Pixelify Sans', system-ui, sans-serif;
+  }
+
+  /* Videos y Galería ocupan todo el ancho: título y botón arriba, imágenes abajo */
+  .app .home-focus > section :is(.yt-container, .gallery-container) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 1240px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  .app .home-focus .yt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 26px;
+  }
+
+  .app .home-focus > section .yt-head h2 {
+    margin: 0 !important;
+  }
+
+  .app .home-focus .yt-grid {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .app .home-focus .yt-shorts {
+    gap: 16px;
+  }
+
+  .app .home-focus .yt-main {
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+
+  .app .home-focus .yt-shorts a {
+    clip-path: var(--pixel-corners);
+  }
+
+  .app .home-focus > section .gallery-content {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: end !important;
+    column-gap: 24px !important;
+    max-width: none !important;
+  }
+
+  .app .home-focus > section .gallery-content :is(h2, p) {
+    grid-column: 1;
+  }
+
+  .app .home-focus .gallery-more {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin-bottom: 26px !important;
+  }
+
+  .app .home-focus .gallery-grid {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+  }
+
+  .app .home-focus .gallery-item {
+    aspect-ratio: 1;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    clip-path: var(--pixel-corners);
+  }
+
+  .app .home-focus .gallery-image {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+    background-position: center;
+    background-size: cover;
+  }
+
+  .app .home-focus .gallery-item-title {
+    display: none;
+  }
+
+  .app .home-focus :is(.gallery-more, .game-details) {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+
+  /* El personaje vive en el fondo: la sección le deja su lugar a la derecha */
+  .app .home-focus > .new-3d-model-section {
+    padding-block: 200px !important;
+    background-position: center 22% !important;
+  }
+
+  .app .home-focus > .new-3d-model-section::before {
+    background:
+      linear-gradient(to bottom, #000 12px, transparent 18%, transparent 82%, #000 calc(100% - 12px)),
+      linear-gradient(90deg, #000000e0 0%, #0000009e 34%, transparent 62%) !important;
+  }
+
+  .app .home-focus .model-left-zone {
+    display: block;
+    padding: 0;
+  }
+
+  .app .home-focus .model-right-zone {
+    min-height: 0;
+  }
+
+  /* ---------- Colabora ---------- */
+  .app .home-focus .collab-areas li {
+    border: 0;
+    border-radius: 0;
+    padding: 7px 11px;
+    background: #222;
+    color: #ddd;
+    font: 400 16px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  }
+
+  .app .home-focus .collab-row {
+    min-height: 76px;
+    padding: 12px 20px;
+    border: 3px solid #fff;
+    border-radius: 0;
+    background: #000000b3;
+  }
+
+  .app .home-focus .collab-row:hover {
+    background: #262626;
+  }
+
+  .app .home-focus .collab-row__icon {
+    border-radius: 0;
+  }
+
+  .app .home-focus .collab-row__text :is(b, span) {
+    font-family: 'Pixelify Sans', system-ui, sans-serif;
+  }
+
+  .app .home-focus .collab-row__text b {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .app .home-focus .collab-row__text span {
+    color: #c4c4c4;
+    font-size: 16px;
+  }
+
+  /* ---------- Portada: el cuadro de la canción, con las mismas esquinas ---------- */
+  .app .hero-section .hero-glass-panel {
+    border-radius: 0;
+    clip-path: var(--pixel-corners);
+  }
+}
+
+/* Tableta: mismas reglas, un poco más junto */
+@media (min-width: 769px) and (max-width: 991px) {
+  .app .home-focus > section,
+  .app .home-focus > section#services {
+    padding-block: 68px !important;
+  }
+
+  .app .home-focus > section :is(
+    .update-content, .music-container, .character-container,
+    .game-container, .discord-section__frame, .artist-spotify-card, .model-section-split, .collab-card
+  ) {
+    gap: 32px !important;
+  }
+
+  .app .home-focus > section p {
+    font-size: 17px !important;
+  }
+}

@@ -4,15 +4,6 @@ import { Link } from 'react-router-dom';
 const GallerySection = () => (
   <section className="gallery-section">
     <div className="gallery-container">
-      <div className="video-container">
-        <iframe
-          loading="lazy"
-          src="https://www.youtube.com/embed/cN1zF62wHVU?si=Q_ZRD6cfaK-8ZMA9"
-          title="YouTube video player"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-        ></iframe>
-      </div>
       <div className="gallery-content">
         <h2 className="gallery-title">Galería de Creaciones</h2>
         <p className="gallery-description">

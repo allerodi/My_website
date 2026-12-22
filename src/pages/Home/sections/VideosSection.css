@@ -1,0 +1,186 @@
+.yt-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.yt-main,
+.yt-shorts a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #111;
+}
+
+.yt-main {
+  aspect-ratio: 16 / 9;
+}
+
+.yt-main :is(iframe, button) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.yt-shorts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yt-shorts a {
+  aspect-ratio: 9 / 16;
+  color: #fff;
+  text-decoration: none;
+}
+
+.yt-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Shade only behind the title */
+.yt-main button::after,
+.yt-shorts a::after {
+  content: '';
+  position: absolute;
+  inset: 60% 0 0;
+  background: linear-gradient(to top, #000e, transparent);
+}
+
+.yt-grid b {
+  position: absolute;
+  right: 14px;
+  bottom: 13px;
+  left: 14px;
+  z-index: 1;
+  display: -webkit-box;
+  overflow: hidden;
+  font: 600 16px/1.2 'Pixelify Sans', system-ui, sans-serif;
+  text-align: left;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.yt-main b {
+  right: 20px;
+  bottom: 18px;
+  left: 20px;
+  font-size: 22px;
+}
+
+.yt-play {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  z-index: 1;
+  width: 72px;
+  height: 72px;
+  filter: drop-shadow(0 0 0 #000) drop-shadow(0 3px 0 #000a);
+  transform: translate(-42%, -50%);
+  transition: transform .2s;
+}
+
+.yt-main button:is(:hover, :focus-visible) .yt-play {
+  transform: translate(-42%, -50%) scale(1.12);
+}
+
+.yt-main button:focus-visible,
+.yt-shorts a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+/* Phones: same look as the other sections there */
+@media (max-width: 991px) {
+  .yt-play {
+    top: 40%;
+    width: 54px;
+    height: 54px;
+  }
+}
+
+@media (max-width: 768px) {
+  .yt-container::before {
+    content: 'YouTube';
+    display: block;
+    margin-bottom: 12px;
+    color: #8c8c8c;
+    font: 400 13px/1.2 'Pixelify Sans', monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .yt-main {
+    border-radius: 24px;
+  }
+
+  .yt-shorts a {
+    border-radius: 18px;
+  }
+
+  .yt-grid,
+  .yt-shorts {
+    gap: 10px;
+  }
+
+  .yt-grid b {
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    font: 600 13px/1.25 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  .yt-main b {
+    right: 16px;
+    bottom: 14px;
+    left: 16px;
+    font-size: 16px;
+  }
+
+  .yt-container {
+    display: grid;
+  }
+
+  .yt-head {
+    display: contents;
+  }
+
+  .app .home-focus .yt-channel {
+    order: 1;
+    justify-self: start;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    margin: 18px 0 0;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: #000;
+  }
+
+  .app .home-focus .yt-channel :is(i, span) {
+    margin: 0;
+    color: inherit;
+    font-size: 15px;
+    text-transform: none;
+  }
+
+  .app .home-focus .yt-channel span {
+    font: 700 15px/1 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+}
