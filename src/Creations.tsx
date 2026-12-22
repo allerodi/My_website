@@ -27,14 +27,19 @@ interface Project {
   kind: Kind;
   category: string;
   status?: string;
-  size: 'big' | 'square' | 'long';
-  tile: { src?: string; alt: string; fit?: 'logo' };
+  size: 'wide' | 'big' | 'square' | 'long';
+  /** phoneSrc: another picture for phones, where the tile is less wide. */
+  tile: { src?: string; phoneSrc?: string; alt: string };
   /** position: which part of the picture stays in view when the frame crops it. */
   shot: { src?: string; position?: string };
   /** My 3D character, dancing live instead of a picture. */
   avatar?: boolean;
   /** An album cover: shown whole and square in the sheet. */
   cover?: boolean;
+  /** A game cover with its name on it: the sheet shows it without cutting the sides. */
+  poster?: boolean;
+  /** Pixel drawing next to the title, which then uses the pixel font. */
+  titleIcon?: string;
   description?: string;
   facts: string[];
   actions: Action[];
@@ -42,8 +47,23 @@ interface Project {
 
 const projects: Project[] = [
   {
+    id: 'brains-and-bananas', title: 'Brains and Bananas', kind: 'games', category: 'Videojuego', status: 'Versión 1.0', size: 'wide', poster: true,
+    tile: {
+      src: '/assets/brains-and-bananas-banner.webp',
+      phoneSrc: '/assets/brains-and-bananas-cover.webp',
+      alt: 'Un chango con lentes oscuros y una horda de zombis de bloques frente a un arcoíris',
+    },
+    shot: { src: '/assets/brains-and-bananas-cover.webp' },
+    titleIcon: '/assets/banana.svg',
+    description: 'Los zombis quieren cerebros. Tú tienes plátanos. Ponte los lentes, toma tu Banana Blaster y enfréntate a hordas de zombis con 80 armas, plantas, mascotas, superpoderes y un carro con picos.',
+    facts: ['3D low-poly', 'Navegador', 'Gratis'],
+    actions: [
+      { label: 'Jugar en itch.io', href: 'https://allerodi.itch.io/brains-and-bananas', icon: 'fas fa-play', primary: true },
+    ],
+  },
+  {
     id: 'fly-out', title: 'Fly Out', kind: 'games', category: 'Videojuego', status: 'En desarrollo', size: 'big',
-    tile: { src: '/assets/fly-out-title.webp', alt: 'Logo amarillo de Fly Out sobre un cielo azul de pixel art', fit: 'logo' },
+    tile: { src: '/assets/fly-out-tile.webp', alt: 'Logo amarillo de Fly Out entre nubes, sobre el mar, en pixel art' },
     shot: { src: '/assets/fly-out-cover.webp' },
     description: 'Elige una isla y despega en esta aventura de vuelo en pixel art, con música original mía. Se juega directo en el navegador.',
     facts: ['Pixel art', 'Navegador', 'Música original'],
@@ -155,7 +175,7 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
       }}
     >
       {project && (
-        <div className={`project-sheet__inner${playing ? ' is-playing' : ''}${project.cover || project.avatar ? ' is-square' : ''}`}>
+        <div className={`project-sheet__inner${playing ? ' is-playing' : ''}${project.cover || project.avatar ? ' is-square' : ''}${project.poster ? ' is-poster' : ''}`}>
           <span className="project-sheet__grab" aria-hidden="true" />
           <button type="button" className="project-sheet__close" aria-label="Cerrar" onClick={closeSheet}>
             <i className="fas fa-xmark" aria-hidden="true" />
@@ -180,7 +200,14 @@ function ProjectSheet({ project, onClose }: { project: Project | undefined; onCl
 
           <div className="project-sheet__body">
             <p className="project-eyebrow">{project.category}{project.status && ` · ${project.status}`}</p>
-            <h2 id="project-sheet-title">{project.title}</h2>
+            <h2 id="project-sheet-title" className={project.titleIcon && 'is-pixel'}>
+              {project.titleIcon ? (
+                <>
+                  {project.title.slice(0, project.title.lastIndexOf(' ') + 1)}
+                  <span>{project.title.slice(project.title.lastIndexOf(' ') + 1)}<img src={project.titleIcon} alt="" /></span>
+                </>
+              ) : project.title}
+            </h2>
             {project.description && <p className="project-sheet__text">{project.description}</p>}
             {project.facts.length > 0 && (
               <ul className="project-sheet__facts" aria-label="Datos">
@@ -266,19 +293,19 @@ export default function Creations() {
               {project.avatar ? (
                 <span className="project-avatar"><DancingAvatar tappable={false} paused={open !== undefined} /></span>
               ) : project.tile.src ? (
-                <img
-                  className={project.tile.fit === 'logo' ? 'project-tile__logo' : undefined}
-                  src={project.tile.src}
-                  alt={project.tile.alt}
-                />
+                <picture>
+                  {project.tile.phoneSrc && <source media="(max-width: 720px)" srcSet={project.tile.phoneSrc} />}
+                  <img
+                    src={project.tile.src}
+                    alt={project.tile.alt}
+                  />
+                </picture>
               ) : (
                 <MechArt />
               )}
-              {project.size === 'big' ? (
-                <>
-                  <span className="project-tag"><i aria-hidden="true" />{project.category}</span>
-                  <span className="visually-hidden">{project.title}</span>
-                </>
+              {project.size === 'big' || project.size === 'wide' ? (
+                // The picture already carries the game's name.
+                <span className="visually-hidden">{project.title}, {project.category}</span>
               ) : (
                 <span className="project-tile__label">
                   <small>{project.category}</small>

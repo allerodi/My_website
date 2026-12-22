@@ -35,7 +35,7 @@ function SiteNavigation() {
 
 const homeResources: string[] = [];
 const musicResources: string[] = [];
-const creationsResources = ['/assets/fly-out-title.webp'];
+const creationsResources = ['/assets/fly-out-tile.webp'];
 const socialResources: string[] = [];
 
 function LoadingScreen({ progress }: { progress?: number }) {
