@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FiArrowUpRight } from 'react-icons/fi';
 import StarrySky from '../../components/StarrySky/StarrySky';
 import {
   fetchRecent,
   fetchTop,
+  forgetCover,
   mergeRepeated,
   PROFILE_URL,
   sameArtist,
+  savedRecent,
+  savedTop,
   topFromListens,
   useCover,
   withSpotify,
@@ -41,6 +44,7 @@ const periods: { value: MusicPeriod; label: string }[] = [
 ];
 
 function useRecent(refresh: number): Feed<Listen> {
+  const saved = useMemo(() => savedRecent(RECENT_COUNT), []);
   const [result, setResult] = useState<{ refresh: number; feed: Feed<Listen> }>();
 
   useEffect(() => {
@@ -52,11 +56,17 @@ function useRecent(refresh: number): Feed<Listen> {
     return () => controller.abort();
   }, [refresh]);
 
-  return result?.refresh === refresh ? result.feed : { status: 'loading', items: [] };
+  if (result?.refresh === refresh) return result.feed;
+  // Last visit's listens stay up until the new ones arrive.
+  return saved?.length ? { status: 'ready', items: saved } : { status: 'loading', items: [] };
 }
 
 function useTops(period: MusicPeriod, refresh: number): { status: Status; tops: Tops } {
   const key = `${period}:${refresh}`;
+  const saved = useMemo<Tops>(() => ({
+    tracks: savedTop('recordings', period, TOP_ASKED),
+    albums: savedTop('releases', period, TOP_ASKED),
+  }), [period]);
   const [result, setResult] = useState<{ key: string; status: Status; tops: Tops }>();
 
   useEffect(() => {
@@ -72,7 +82,8 @@ function useTops(period: MusicPeriod, refresh: number): { status: Status; tops: 
     return () => controller.abort();
   }, [period, refresh]);
 
-  return result?.key === key ? result : { status: 'loading', tops: { tracks: null, albums: null } };
+  if (result?.key === key) return result;
+  return { status: saved.tracks && saved.albums ? 'ready' : 'loading', tops: saved };
 }
 
 /** Usa las estadísticas de ListenBrainz y, si aún no existen, las calcula con las escuchas recientes. */
@@ -107,7 +118,7 @@ function useArt(item: CoverSource, large = false) {
   const { src, pending } = useCover(item, large);
   const [failed, setFailed] = useState<string>();
   const usable = src && src !== failed ? src : undefined;
-  return { src: usable, missing: !pending && !usable, onError: () => setFailed(src) };
+  return { src: usable, missing: !pending && !usable, onError: () => { setFailed(src); forgetCover(item); } };
 }
 
 function Thumb({ item, name }: { item: CoverSource; name: string }) {

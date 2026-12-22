@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { releases } from '../releases'
 
 /**
@@ -66,7 +66,23 @@ interface RawStat {
   caa_release_mbid?: string
 }
 
+/** Si en este tiempo no contesta, se cuenta como que no respondió. */
+const TIMEOUT = 10_000
+
 async function requestJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
+  const limit = new AbortController()
+  const stop = () => limit.abort()
+  const timer = setTimeout(stop, TIMEOUT)
+  signal?.addEventListener('abort', stop)
+  try {
+    return await readJson<T>(path, limit.signal)
+  } finally {
+    clearTimeout(timer)
+    signal?.removeEventListener('abort', stop)
+  }
+}
+
+async function readJson<T>(path: string, signal: AbortSignal): Promise<T | null> {
   const response = await fetch(`${API}${path}`, { signal })
   // 204: ListenBrainz todavía no calcula esas estadísticas.
   if (response.status === 204) return null
@@ -85,20 +101,26 @@ function readSaved<T>(key: string): T | undefined {
   }
 }
 
+function save(key: string, data: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data))
+  } catch { /* Sin espacio o sin permiso para guardar: no pasa nada. */ }
+}
+
+const savedKey = (path: string) => `listenbrainz:${path}`
+
 /**
  * ListenBrainz a ratos no responde: se vuelve a intentar y, si sigue sin contestar,
  * se usa lo último que sí cargó en este navegador.
  */
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T | null> {
-  const key = `listenbrainz:${path}`
+  const key = savedKey(path)
   const saved = readSaved<T>(key)
   const pauses = saved === undefined ? [800, 2500] : [800]
   for (let attempt = 0; ; attempt += 1) {
     try {
       const data = await requestJson<T>(path, signal)
-      try {
-        if (data) localStorage.setItem(key, JSON.stringify(data))
-      } catch { /* Sin espacio o sin permiso para guardar: no pasa nada. */ }
+      if (data) save(key, data)
       return data
     } catch (error) {
       if (signal?.aborted) throw error
@@ -157,21 +179,46 @@ function toListen(raw: RawListen, nowPlaying: boolean): Listen | null {
 
 type ListensPayload = { payload?: { listens?: RawListen[] } }
 
+const listensPath = (count: number) => `${USER_PATH}/listens?count=${count}`
+
+function toListens(data: ListensPayload | null | undefined): Listen[] {
+  return (data?.payload?.listens ?? []).map(raw => toListen(raw, false)).filter((listen): listen is Listen => listen !== null)
+}
+
+/** Las escuchas que se guardaron en la visita anterior, para mostrarlas mientras llegan las nuevas. */
+export function savedRecent(count: number): Listen[] | undefined {
+  const saved = readSaved<ListensPayload>(savedKey(listensPath(count)))
+  return saved && toListens(saved)
+}
+
 /** Lo que suena ahora (si hay) seguido de las últimas `count` escuchas. */
 export async function fetchRecent(count: number, signal?: AbortSignal): Promise<Listen[]> {
   const [playing, history] = await Promise.all([
     requestJson<ListensPayload>(`${USER_PATH}/playing-now`, signal).catch(() => null),
-    getJson<ListensPayload>(`${USER_PATH}/listens?count=${count}`, signal),
+    getJson<ListensPayload>(listensPath(count), signal),
   ])
   const now = playing?.payload?.listens?.[0]
-  const listens = (history?.payload?.listens ?? []).map(raw => toListen(raw, false))
-  return [now ? toListen(now, true) : null, ...listens].filter((listen): listen is Listen => listen !== null)
+  const live = now && toListen(now, true)
+  return [...(live ? [live] : []), ...toListens(history)]
+}
+
+type TopKind = 'recordings' | 'releases'
+type TopPayload = { payload?: Record<string, RawStat[] | undefined> }
+
+const topPath = (kind: TopKind, period: MusicPeriod, count: number) =>
+  `/stats${USER_PATH}/${kind}?range=${period}&count=${count}`
+
+/** El top que se guardó en la visita anterior. */
+export function savedTop(kind: TopKind, period: MusicPeriod, count: number): Ranked[] | null {
+  return toRanked(readSaved<TopPayload>(savedKey(topPath(kind, period, count))), kind)
 }
 
 /** Top de canciones o álbumes del período; `null` si ListenBrainz aún no lo calcula. */
-export async function fetchTop(kind: 'recordings' | 'releases', period: MusicPeriod, count: number, signal?: AbortSignal) {
-  const data = await getJson<{ payload?: Record<string, RawStat[] | undefined> }>(
-    `/stats${USER_PATH}/${kind}?range=${period}&count=${count}`, signal)
+export async function fetchTop(kind: TopKind, period: MusicPeriod, count: number, signal?: AbortSignal) {
+  return toRanked(await getJson<TopPayload>(topPath(kind, period, count), signal), kind)
+}
+
+function toRanked(data: TopPayload | null | undefined, kind: TopKind): Ranked[] | null {
   const items = data?.payload?.[kind]
   if (!items?.length) return null
   return items.map((stat): Ranked => {
@@ -259,6 +306,14 @@ export function withSpotify(items: Ranked[], listens: Listen[], kind: 'recording
 }
 
 const spotifyCovers = new Map<string, Promise<string | undefined>>()
+const coverKey = (albumUrl: string) => `listenbrainz:portada:${albumUrl}`
+
+/** Una portada guardada que ya no abre se vuelve a buscar en la siguiente visita. */
+export function forgetCover(item: CoverSource) {
+  try {
+    if (item.spotifyAlbum) localStorage.removeItem(coverKey(item.spotifyAlbum))
+  } catch { /* Sin permiso para guardar: no había nada que borrar. */ }
+}
 
 function spotifyCover(albumUrl: string) {
   let cover = spotifyCovers.get(albumUrl)
@@ -280,14 +335,20 @@ const largeCover = (src: string) => src.replace('ab67616d00001e02', 'ab67616d000
 export function useCover(item: CoverSource | undefined, large = false): { src?: string; pending: boolean } {
   const own = item?.own
   const spotify = own ? undefined : item?.spotifyAlbum
-  const [found, setFound] = useState<{ album: string; src?: string }>()
+  const saved = useMemo(() => (spotify ? readSaved<string>(coverKey(spotify)) : undefined), [spotify])
+  const [fetched, setFetched] = useState<{ album: string; src?: string }>()
 
   useEffect(() => {
-    if (!spotify) return
+    if (!spotify || saved) return
     let active = true
-    void spotifyCover(spotify).then(src => { if (active) setFound({ album: spotify, src }) })
+    void spotifyCover(spotify).then(src => {
+      if (src) save(coverKey(spotify), src)
+      if (active) setFetched({ album: spotify, src })
+    })
     return () => { active = false }
-  }, [spotify])
+  }, [spotify, saved])
+
+  const found = spotify && saved ? { album: spotify, src: saved } : fetched
 
   const caa = item?.caa ? `https://coverartarchive.org/release/${item.caa.mbid}/${item.caa.id}-${large ? 500 : 250}.jpg` : undefined
   if (own) return { src: large ? largeCover(own) : own, pending: false }
