@@ -13,13 +13,13 @@
       "destination": "/robots.txt"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|_vercel/).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!_vercel/).*)",
       "headers": [
         {
           "key": "Cache-Control",
